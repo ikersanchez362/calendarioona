@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>El diciembre mágico de Ona</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <canvas id="nieve"></canvas>
+
+    <!-- PANTALLA DE BIENVENIDA -->
+
+    <main class="portada" id="portada">
+
+        <div class="decoracion-superior">
+            ✦
+        </div>
+
+        <p class="subtitulo">UNA NAVIDAD PARA RECORDAR</p>
+
+        <h1>Para Ona</h1>
+
+        <div class="linea-dorada"></div>
+
+        <h2>El diciembre mágico</h2>
+
+        <p class="mensaje">
+            He preparado algo muy especial para ti.
+            24 pequeños regalos, 24 recuerdos
+            y 24 motivos para sonreír.
+        </p>
+
+        <div class="escena-navidad">
+            <div class="halo"></div>
+            <div class="arbol-grafico">
+                <div class="estrella-arbol">✦</div>
+                <div class="copa copa1"></div>
+                <div class="copa copa2"></div>
+                <div class="copa copa3"></div>
+                <div class="tronco"></div>
+            </div>
+        </div>
+
+        <p class="firma">Con todo mi amor</p>
+
+        <button class="boton" id="entrarCalendario" type="button">
+            DESCUBRIR LA MAGIA
+            <span>→</span>
+        </button>
+
+        <p class="pie-portada">UN PEQUEÑO REGALO PARA TI · 2026</p>
+
+    </main>
+
+
+    <!-- PANTALLA DEL CALENDARIO -->
+
+    <section class="calendario" id="calendario">
+
+        <header class="cabecera-calendario">
+
+            <p class="subtitulo">DICIEMBRE 2026</p>
+
+            <h1>Nuestro calendario</h1>
+
+            <p class="mensaje">
+                24 sorpresas preparadas especialmente para ti.
+            </p>
+
+            <div class="linea-dorada"></div>
+            <div class="progreso-calendario">
+                <div class="progreso-textos">
+                    <span>LA MAGIA DESCUBIERTA</span>
+                    <span id="textoProgreso">0 de 24 regalos descubiertos</span>
+                </div>
+
+                <div class="progreso-fondo">
+                    <div class="progreso-relleno" id="barraProgreso"></div>
+                </div>
+            </div>
+
+        </header>
+
+        <div class="rejilla" id="rejilla">
+        </div>
+
+        <p class="frase-final">
+            Cada día es una nueva razón para sonreír.
+        </p>
+
+        <button class="boton-volver" id="volverPortada" type="button">
+            ← Volver a la portada
+        </button>
+
+    </section>
+
+
+    <!-- VENTANA DE REGALOS -->
+
+    <div class="ventana" id="ventana" role="dialog" aria-modal="true" aria-labelledby="regaloTitulo">
+
+        <div class="contenido-ventana">
+
+            <button class="cerrar" id="cerrar" type="button" aria-label="Cerrar regalo">×</button>
+
+            <div class="icono-grande">
+                <div class="icono-regalo grande"></div>
+            </div>
+
+            <p class="subtitulo">UNA SORPRESA PARA TI</p>
+
+            <h2 id="regaloTitulo">Tu sorpresa</h2>
+
+            <div class="linea-dorada"></div>
+
+            <p id="regaloTexto"></p>
+
+            <p class="firma">Con todo mi amor</p>
+
+        </div>
+
+    </div>
+
+
+    <!-- EXPERIENCIA ESPECIAL: PARÍS, DÍA 23 -->
+    <section class="experiencia-paris" id="experienciaParis" aria-hidden="true">
+        <div class="paris-topbar">
+            <span class="paris-marca">UN RECUERDO NUESTRO</span>
+            <span class="paris-fecha">PARÍS · 23 JUNIO</span>
+            <button class="paris-salir" id="salirParis" type="button" aria-label="Volver al calendario">×</button>
+        </div>
+
+        <div class="paris-portada" id="parisPortada">
+            <img class="paris-portada-foto" src="paris/paris-25.jpeg" alt="Un atardecer junto al Sena en París">
+            <div class="paris-portada-velo"></div>
+            <div class="paris-portada-contenido">
+                <span class="paris-eyebrow">23 DE JUNIO · NUESTRO VIAJE</span>
+                <h1>París,<br><em>un recuerdo para siempre.</em></h1>
+                <p>Hay lugares que se visitan. Y hay lugares que se quedan con nosotros.</p>
+                <button class="paris-boton-principal" id="empezarParis" type="button">REVIVIR NUESTRO VIAJE <span>↓</span></button>
+                <span class="paris-portada-pie">UNA HISTORIA DE 31 FOTOGRAFÍAS</span>
+            </div>
+            <span class="paris-portada-numero">PARIS · 2026</span>
+        </div>
+
+        <div class="paris-recorrido" id="parisRecorrido" hidden>
+            <div class="paris-progreso-linea"><span id="parisProgresoRelleno"></span></div>
+            <div class="paris-foto-marco">
+                <img id="parisFoto" src="" alt="Recuerdo de nuestro viaje a París">
+                <div class="paris-foto-sombra"></div>
+                <span class="paris-foto-indice" id="parisIndice">01 / 31</span>
+            </div>
+            <div class="paris-relato">
+                <span class="paris-capitulo" id="parisCapitulo">EL COMIENZO</span>
+                <h2 id="parisTitulo">Un viaje que empezaba</h2>
+                <p id="parisTexto"></p>
+                <div class="paris-controles">
+                    <button id="parisAnterior" class="paris-control paris-anterior" type="button" aria-label="Fotografía anterior">←</button>
+                    <span class="paris-pista">AVANZA CON CALMA · CADA FOTO GUARDA ALGO</span>
+                    <button id="parisSiguiente" class="paris-control paris-siguiente" type="button" aria-label="Siguiente fotografía">→</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="paris-final" id="parisFinal" hidden>
+            <div class="paris-final-fondo"></div>
+            <span class="paris-eyebrow">Y SI PUDIÉRAMOS VOLVER...</span>
+            <h2>Me quedaría<br><em>con cada instante.</em></h2>
+            <p>Por las calles que descubrimos, por las risas, por el calor que casi no nos dejaba respirar, por las pequeñas aventuras y por todos esos momentos que hicieron que París fuese nuestro.</p>
+            <p class="paris-final-dedicatoria">Pero, sobre todo, porque estaba contigo.</p>
+            <span class="paris-final-corazon">♥</span>
+            <div class="paris-final-acciones">
+                <button id="repetirParis" class="paris-boton-secundario" type="button">VOLVER A VER LAS FOTOS</button>
+                <button id="terminarParis" class="paris-boton-principal" type="button">VOLVER A NUESTRO CALENDARIO <span>→</span></button>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- EXPERIENCIA ESPECIAL: MENORCA, DÍA 16 -->
+    <section class="experiencia-menorca" id="experienciaMenorca" aria-hidden="true">
+        <div class="mn-topbar">
+            <span class="mn-marca">UN RECUERDO NUESTRO</span>
+            <span class="mn-fecha">MENORCA · NUESTRO PRIMER VIAJE</span>
+            <button class="mn-salir" id="salirMenorca" type="button" aria-label="Volver al calendario">×</button>
+        </div>
+
+        <div class="mn-portada" id="mnPortada">
+            <img class="mn-portada-foto" id="mnPortadaFoto" src="menorca/menorca-05.jpeg" alt="Un beso con vistas al puerto de Menorca" onerror="this.style.display='none'">
+            <div class="mn-portada-velo"></div>
+            <div class="mn-portada-contenido">
+                <span class="mn-eyebrow">DÍA 16 · NUESTRO PRIMER VIAJE JUNTOS</span>
+                <h1>Menorca,<br><em>donde todo empezó a viajar.</em></h1>
+                <p>Un barco, una isla y la primera vez que descubrimos lo bien que se viaja a tu lado.</p>
+                <button class="mn-boton-principal" id="empezarMenorca" type="button">REVIVIR NUESTRO VIAJE <span>↓</span></button>
+                <span class="mn-portada-pie" id="mnPortadaPie">UNA HISTORIA DE RECUERDOS</span>
+            </div>
+            <span class="mn-portada-numero">MENORCA · 2026</span>
+        </div>
+
+        <div class="mn-recorrido" id="mnRecorrido" hidden>
+            <div class="mn-progreso-linea"><span id="mnProgresoRelleno"></span></div>
+            <div class="mn-foto-marco" id="mnFotoMarco">
+                <img id="mnFoto" src="" alt="Recuerdo de nuestro viaje a Menorca">
+                <div class="mn-sin-foto"><span>⛵</span><small>Aquí irá una foto de este momento</small></div>
+                <div class="mn-foto-sombra"></div>
+                <span class="mn-foto-indice" id="mnIndice">01 / 01</span>
+            </div>
+            <div class="mn-relato">
+                <span class="mn-capitulo" id="mnCapitulo">EL COMIENZO</span>
+                <h2 id="mnTitulo">Un viaje que empezaba</h2>
+                <p id="mnTexto"></p>
+                <div class="mn-controles">
+                    <button id="mnAnterior" class="mn-control" type="button" aria-label="Recuerdo anterior">←</button>
+                    <span class="mn-pista">AVANZA CON CALMA · CADA FOTO GUARDA ALGO</span>
+                    <button id="mnSiguiente" class="mn-control" type="button" aria-label="Siguiente recuerdo">→</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="mn-final" id="mnFinal" hidden>
+            <div class="mn-final-fondo"></div>
+            <span class="mn-eyebrow">Y SI PUDIÉRAMOS VOLVER...</span>
+            <h2>Volvería a subir<br><em>a ese barco contigo.</em></h2>
+            <p>Por el primer viaje juntos, por lo bien que salió todo, por las risas, por la comida, por el descanso y por esa sensación de que, estando contigo, cualquier sitio se convierte en un buen plan.</p>
+            <p class="mn-final-dedicatoria">Y esto es solo el primero de muchos.</p>
+            <span class="mn-final-corazon">♥</span>
+            <div class="mn-final-acciones">
+                <button id="repetirMenorca" class="mn-boton-secundario" type="button">VOLVER A VER LAS FOTOS</button>
+                <button id="terminarMenorca" class="mn-boton-principal" type="button">VOLVER A NUESTRO CALENDARIO <span>→</span></button>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- EXPERIENCIA ESPECIAL: MÁLAGA, DÍA 10 -->
+    <section class="experiencia-malaga" id="experienciaMalaga" aria-hidden="true">
+        <div class="ml-topbar">
+            <span class="ml-marca">UN RECUERDO NUESTRO</span>
+            <span class="ml-fecha">MÁLAGA · NUESTRO TERCER VIAJE</span>
+            <button class="ml-salir" id="salirMalaga" type="button" aria-label="Volver al calendario">×</button>
+        </div>
+
+        <div class="ml-portada" id="mlPortada">
+            <img class="ml-portada-foto" id="mlPortadaFoto" src="malaga/malaga-07.jpeg" alt="Un beso en una calle de Málaga" onerror="this.style.display='none'">
+            <div class="ml-portada-velo"></div>
+            <div class="ml-portada-contenido">
+                <span class="ml-eyebrow">DÍA 10 · NUESTRO TERCER VIAJE JUNTOS</span>
+                <h1>Málaga,<br><em>un viaje sin prisas.</em></h1>
+                <p>Calles para perderse, buena comida, buen ambiente y tú de la mano: así fue nuestro tercer viaje.</p>
+                <button class="ml-boton-principal" id="empezarMalaga" type="button">REVIVIR NUESTRO VIAJE <span>↓</span></button>
+                <span class="ml-portada-pie" id="mlPortadaPie">UNA HISTORIA DE RECUERDOS</span>
+            </div>
+            <span class="ml-portada-numero">MÁLAGA · 2026</span>
+        </div>
+
+        <div class="ml-recorrido" id="mlRecorrido" hidden>
+            <div class="ml-progreso-linea"><span id="mlProgresoRelleno"></span></div>
+            <div class="ml-foto-marco" id="mlFotoMarco">
+                <img id="mlFoto" src="" alt="Recuerdo de nuestro viaje a Málaga">
+                <div class="ml-sin-foto"><span>🌴</span><small>Aquí irá una foto de este momento</small></div>
+                <div class="ml-foto-sombra"></div>
+                <span class="ml-foto-indice" id="mlIndice">01 / 01</span>
+            </div>
+            <div class="ml-relato">
+                <span class="ml-capitulo" id="mlCapitulo">EL COMIENZO</span>
+                <h2 id="mlTitulo">Un viaje que empezaba</h2>
+                <p id="mlTexto"></p>
+                <div class="ml-controles">
+                    <button id="mlAnterior" class="ml-control" type="button" aria-label="Recuerdo anterior">←</button>
+                    <span class="ml-pista">AVANZA CON CALMA · CADA FOTO GUARDA ALGO</span>
+                    <button id="mlSiguiente" class="ml-control" type="button" aria-label="Siguiente recuerdo">→</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="ml-final" id="mlFinal" hidden>
+            <div class="ml-final-fondo"></div>
+            <span class="ml-eyebrow">Y SI PUDIÉRAMOS VOLVER...</span>
+            <h2>Volvería a perderme<br><em>por sus calles contigo.</em></h2>
+            <p>Por el tercer viaje juntos, por lo tranquilo que fue, por las calles que recorrimos sin prisa, por lo bien que comimos, por el buen ambiente y por esa sensación de que, contigo, todo sale fácil.</p>
+            <p class="ml-final-dedicatoria">Y todavía nos quedan muchos por vivir.</p>
+            <span class="ml-final-corazon">♥</span>
+            <div class="ml-final-acciones">
+                <button id="repetirMalaga" class="ml-boton-secundario" type="button">VOLVER A VER LAS FOTOS</button>
+                <button id="terminarMalaga" class="ml-boton-principal" type="button">VOLVER A NUESTRO CALENDARIO <span>→</span></button>
+            </div>
+        </div>
+    </section>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

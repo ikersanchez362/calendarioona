@@ -14,9 +14,9 @@ const regalos = [
         texto: "Empieza un mes nuevo y quiero que sea mágico para ti.\n\nHe hecho esto especialmente pensando en ti, para acompañarte día a día con pequeños detalles que sumen, te saquen una sonrisa o te hagan sentir muy cerca, incluso cuando la rutina apriete o estemos lejos. No hace falta que sea un mes perfecto para que sea especial, basta con que tenga momentos que se queden, de esos que nos hagan mirar atrás dentro de unos años.\n\nHoy arranca el día 1. Disfrútalo."
     },
     {
-        emoji: "📸",
-        titulo: "Un recuerdo nuestro",
-        texto: "Hoy quiero recordar uno de nuestros momentos favoritos y lo bien que me siento a tu lado."
+        emoji: "🎧",
+        titulo: "15 canciones para ti",
+        texto: "Hoy toca ponerle música al día."
     },
     {
         emoji: "💌",
@@ -382,6 +382,11 @@ function abrirRegalo(indice, casilla) {
         const titulo = document.getElementById("regaloTitulo");
         const texto = document.getElementById("regaloTexto");
         const ventana = document.getElementById("ventana");
+
+        if (indice === 1) {
+            abrirExperienciaPlaylist();
+            return;
+        }
 
         if (indice === 22) {
             abrirExperienciaParis();
@@ -1096,3 +1101,184 @@ document.addEventListener("keydown", (evento) => {
     if (!mlRecorrido.hidden && evento.key === "ArrowRight") avanzarMalaga();
     if (!mlRecorrido.hidden && evento.key === "ArrowLeft") retrocederMalaga();
 });
+
+
+
+// ============================================
+// 14. EXPERIENCIA ESPECIAL: PLAYLIST (DÍA 2)
+// ============================================
+// Cada canción usa su portada de Spotify (campo "portada"), que necesita internet.
+// Si quieres usar otra foto, ponla en la carpeta "canciones/" como cancion-01.jpeg ...
+// cancion-15.jpeg (vale .jpg, .png o .webp) y tendrá prioridad sobre la portada.
+// Si no carga ninguna imagen, se muestra un disco en su lugar.
+// El reproductor de Spotify solo se carga al llegar al final y se descarga
+// al cerrar, para que la música pare al salir.
+
+const cancionesPlaylist = [
+    { capitulo: "UNA NOCHE EN MALLORCA", titulo: "Tu Lo Sabes", artista: "Anuel AA", texto: "Y sí, tú ya lo sabes. Esta canción me lleva directamente a Privée, esa discoteca de Mallorca. Basta con que suene para acordarme de aquello y de ti.", portada: "https://i.scdn.co/image/ab67616d0000b273015e9561331b4f4fd120271c" },
+    { capitulo: "LA MÁS ESPAÑOLA", titulo: "Y Viva España", artista: "Manolo Escobar", texto: "Porque eres la mujer más española del mundo, y qué mejor canción para decirlo que este clásico. Cada vez que suena, pienso en ti y no puedo evitar sonreír.", portada: "https://i.scdn.co/image/ab67616d0000b273e4484e6f7f5f704b44c805f2" },
+    { capitulo: "UNA CAPTURA", titulo: "Talento", artista: "Yan Block, Panda Black", texto: "Un día me mandaste una captura de esta canción, porque sabías que me gustaba. Me acuerdo perfectamente. Son esos detalles pequeños, los que demuestran que me conoces y piensas en mí, los que más valoro.", portada: "https://i.scdn.co/image/ab67616d0000b273a858c8f0dbd738907c98fb22" },
+    { capitulo: "LA ÉPOCA DEL ÁLBUM", titulo: "Forever Tu Gantel", artista: "Omar Courtz, Ñengo Flow", texto: "Fue la época en la que salió el álbum de Omar Courtz, Por Si Mañana No Estoy, y no hubo día sin escucharlo. Esta se quedó pegada a esos meses y a ti, y ahora es imposible oírla sin acordarme.", portada: "https://i.scdn.co/image/ab67616d0000b27390af5246adcaa93acb721c17" },
+    { capitulo: "LA ÉPOCA DEL ÁLBUM", titulo: "Vamoacochi", artista: "Omar Courtz", texto: "Otra de las que sonaron sin descanso cuando salió el álbum. De tanto escucharla, se quedó grabada para siempre en aquella temporada.", portada: "https://i.scdn.co/image/ab67616d0000b27390af5246adcaa93acb721c17" },
+    { capitulo: "LA ÉPOCA DEL ÁLBUM", titulo: "What U Need?", artista: "Omar Courtz, Myke Towers", texto: "Y con ella, la tercera de aquella época. Tres canciones, un álbum y una temporada entera con la música en bucle. Ahora, cuando suena, sé exactamente a qué momento pertenece.", portada: "https://i.scdn.co/image/ab67616d0000b27390af5246adcaa93acb721c17" },
+    { capitulo: "UNA CANCIÓN QUE SE ME PEGÓ", titulo: "Este Verano", artista: "Cruzzi", texto: "La pusiste un par de veces este verano y me gustó. Así de simple: una canción que quizá no habría descubierto solo y que, gracias a ti, ahora forma parte de mi verano.", portada: "https://i.scdn.co/image/ab67616d0000b273eca0def33e1edf19b76d1aef" },
+    { capitulo: "TU GUSTO", titulo: "Playa de Noche", artista: "DJ Maff, Amenazzy", texto: "Me dijiste que te gustaba, y desde entonces la escucho de otra manera. Me encanta descubrir tus canciones favoritas, aunque sea de pasada, y quedarme con ellas.", portada: "https://i.scdn.co/image/ab67616d0000b273173ed2c7613cb8bea53ad3cc" },
+    { capitulo: "TAMBIÉN TE GUSTABA", titulo: "Y te diré", artista: "Dani Fernández", texto: "Otra de las que me dijiste que te gustaban. Así, poco a poco, tus canciones favoritas se van convirtiendo también en las mías.", portada: "https://i.scdn.co/image/ab67616d0000b273befd5de288e54eacc0072c86" },
+    { capitulo: "LA ESPERA", titulo: "De Lejitos", artista: "Jay Wheeler", texto: "La estuviste esperando mucho tiempo, y yo me acuerdo de escucharla en el bus, antes de que saliera la versión oficial. Hay canciones que esperas tanto que, cuando llegan, saben a victoria.", portada: "https://i.scdn.co/image/ab67616d0000b273b62ac83032bd03907fa32e52" },
+    { capitulo: "UNA ÉPOCA MUY CONCRETA", titulo: "Sexo Desenfrenado", artista: "Myke Towers", texto: "Hubo una temporada en la que sonaba en la ducha a todas horas. Y ahora, cada vez que la oigo, no puedo evitar sonreír. Algunas canciones se quedan por los motivos más inesperados.", portada: "https://i.scdn.co/image/ab67616d0000b273a8561dc0a23613e09bcd763a" },
+    { capitulo: "UN TEMAZO", titulo: "Nebolosa", artista: "Ñengo Flow", texto: "Me dijiste que era un temazo de Ñengo Flow, y tenías toda la razón. Me gusta que me descubras música, y más cuando la defiendes con tanta convicción.", portada: "https://i.scdn.co/image/ab67616d0000b27330b230a5a6f535022e3a87af" },
+    { capitulo: "TU CANTANTE FAVORITO", titulo: "Al Golpito", artista: "Quevedo, Nueva Línea", texto: "Es de Quevedo, tu cantante favorito, y la letra me recuerda a ti. De esas canciones que me quedo escuchando mientras pienso en nosotros.", portada: "https://i.scdn.co/image/ab67616d0000b2737b84b5d956376cb8e55425f5" },
+    { capitulo: "PARÍS", titulo: "BnB", artista: "Young Miko, Clarent", texto: "Sonó mucho en aquella época y se me pegó, sobre todo durante nuestro viaje a París. Ahora basta con oírla para volver a esas calles, al calor y a todo lo que vivimos allí.", portada: "https://i.scdn.co/image/ab67616d0000b2739c8aeb68e2d5cb49ede9fe55" },
+    { capitulo: "MÁLAGA", titulo: "El Patio", artista: "Pepe y Vizio, Delaossa, KIDDO", texto: "Por nuestro viaje a Málaga, por sus calles y por esos días tan tranquilos. Y también porque es española, como tú. No se me ocurre una forma mejor de cerrar esta lista.", portada: "https://i.scdn.co/image/ab67616d0000b273088a5337d8f3f88b343a2c87" }
+];
+
+const EXTENSIONES_CANCION = ["jpeg", "jpg", "png", "webp"];
+
+const experienciaPlaylist = document.getElementById("experienciaPlaylist");
+const plPortada = document.getElementById("plPortada");
+const plRecorrido = document.getElementById("plRecorrido");
+const plFinal = document.getElementById("plFinal");
+const plFoto = document.getElementById("plFoto");
+const plFotoFondo = document.getElementById("plFotoFondo");
+const plFotoMarco = document.getElementById("plFotoMarco");
+const reproductorPlaylist = document.getElementById("plReproductor");
+let indicePlaylist = 0;
+let pedidoFotoPlaylist = 0;
+
+function cargarFotoCancion(numero, portada, alTerminar) {
+    const base = `canciones/cancion-${String(numero).padStart(2, "0")}`;
+    const candidatas = EXTENSIONES_CANCION.map(ext => `${base}.${ext}`);
+    if (portada) candidatas.push(portada);
+    let intento = 0;
+    const probar = () => {
+        if (intento >= candidatas.length) {
+            alTerminar(null);
+            return;
+        }
+        const ruta = candidatas[intento++];
+        const prueba = new Image();
+        prueba.onload = () => alTerminar(ruta);
+        prueba.onerror = probar;
+        prueba.src = ruta;
+    };
+    probar();
+}
+
+function mostrarSoloPlaylist(seccion) {
+    plPortada.hidden = seccion !== "portada";
+    plRecorrido.hidden = seccion !== "recorrido";
+    plFinal.hidden = seccion !== "final";
+    experienciaPlaylist.scrollTop = 0;
+}
+
+function abrirExperienciaPlaylist() {
+    if (!experienciaPlaylist) return;
+    const ventana = document.getElementById("ventana");
+    if (ventana) ventana.classList.remove("activa");
+    experienciaPlaylist.classList.add("activa");
+    experienciaPlaylist.setAttribute("aria-hidden", "false");
+    document.body.classList.add("playlist-abierto");
+    mostrarSoloPlaylist("portada");
+}
+
+function cerrarExperienciaPlaylist() {
+    if (!experienciaPlaylist) return;
+    experienciaPlaylist.classList.remove("activa");
+    experienciaPlaylist.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("playlist-abierto");
+    if (reproductorPlaylist) reproductorPlaylist.src = "about:blank";
+}
+
+function iniciarRecorridoPlaylist() {
+    indicePlaylist = 0;
+    if (reproductorPlaylist) reproductorPlaylist.src = "about:blank";
+    mostrarSoloPlaylist("recorrido");
+    pintarCancionPlaylist();
+}
+
+function pintarCancionPlaylist() {
+    const cancion = cancionesPlaylist[indicePlaylist];
+    if (!cancion) return;
+    const total = cancionesPlaylist.length;
+    const numero = indicePlaylist + 1;
+    const pedido = ++pedidoFotoPlaylist;
+
+    plFoto.classList.add("cambiando");
+    plFotoMarco.classList.remove("sin-foto");
+
+    cargarFotoCancion(numero, cancion.portada, (ruta) => {
+        if (pedido !== pedidoFotoPlaylist) return;
+        if (ruta) {
+            plFoto.src = ruta;
+            plFoto.alt = `Portada de ${cancion.titulo}, de ${cancion.artista}`;
+            plFotoFondo.style.backgroundImage = `url("${ruta}")`;
+            requestAnimationFrame(() => plFoto.classList.remove("cambiando"));
+        } else {
+            plFotoMarco.classList.add("sin-foto");
+            plFoto.classList.remove("cambiando");
+        }
+    });
+
+    document.getElementById("plCapitulo").textContent = cancion.capitulo;
+    document.getElementById("plCancionTitulo").textContent = cancion.titulo;
+    document.getElementById("plArtista").textContent = cancion.artista;
+    document.getElementById("plCancionTexto").textContent = cancion.texto;
+    document.getElementById("plIndice").textContent = `${String(numero).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+    document.getElementById("plProgresoRelleno").style.width = `${(numero / total) * 100}%`;
+    document.getElementById("plAnterior").disabled = indicePlaylist === 0;
+    document.getElementById("plSiguiente").textContent = indicePlaylist === total - 1 ? "♥" : "→";
+    experienciaPlaylist.scrollTop = 0;
+}
+
+function avanzarPlaylist() {
+    if (indicePlaylist < cancionesPlaylist.length - 1) {
+        indicePlaylist++;
+        pintarCancionPlaylist();
+    } else {
+        mostrarSoloPlaylist("final");
+        if (reproductorPlaylist && reproductorPlaylist.dataset.src) {
+            reproductorPlaylist.src = reproductorPlaylist.dataset.src;
+        }
+    }
+}
+
+function retrocederPlaylist() {
+    if (indicePlaylist > 0) {
+        indicePlaylist--;
+        pintarCancionPlaylist();
+    }
+}
+
+[
+    ["plSalir", cerrarExperienciaPlaylist],
+    ["empezarPlaylist", iniciarRecorridoPlaylist],
+    ["plAnterior", retrocederPlaylist],
+    ["plSiguiente", avanzarPlaylist],
+    ["repetirPlaylist", iniciarRecorridoPlaylist],
+    ["plTerminar", cerrarExperienciaPlaylist]
+].forEach(([id, accion]) => {
+    const boton = document.getElementById(id);
+    if (boton) boton.addEventListener("click", accion);
+});
+
+document.addEventListener("keydown", (evento) => {
+    if (!experienciaPlaylist || !experienciaPlaylist.classList.contains("activa")) return;
+    if (evento.key === "Escape") cerrarExperienciaPlaylist();
+    if (!plRecorrido.hidden && evento.key === "ArrowRight") avanzarPlaylist();
+    if (!plRecorrido.hidden && evento.key === "ArrowLeft") retrocederPlaylist();
+});
+
+// Deslizar con el dedo en el móvil.
+let inicioToquePlaylist = null;
+if (plRecorrido) {
+    plRecorrido.addEventListener("touchstart", (e) => {
+        inicioToquePlaylist = e.changedTouches[0].clientX;
+    }, { passive: true });
+    plRecorrido.addEventListener("touchend", (e) => {
+        if (inicioToquePlaylist === null) return;
+        const dx = e.changedTouches[0].clientX - inicioToquePlaylist;
+        inicioToquePlaylist = null;
+        if (Math.abs(dx) < 60) return;
+        if (dx < 0) avanzarPlaylist(); else retrocederPlaylist();
+    }, { passive: true });
+}

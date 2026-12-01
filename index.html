@@ -293,6 +293,64 @@
         </div>
     </section>
 
+        <!-- EXPERIENCIA ESPECIAL: PLAYLIST, DÍA 2 -->
+    <section class="experiencia-playlist" id="experienciaPlaylist" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="plTitulo">
+        <div class="pl-topbar">
+            <span class="pl-marca">UN REGALO PARA TI</span>
+            <span class="pl-fecha">DÍA 2 · UNA PLAYLIST</span>
+            <button class="pl-salir" id="plSalir" type="button" aria-label="Volver al calendario">×</button>
+        </div>
+
+        <div class="pl-portada pl-centro" id="plPortada">
+            <div class="pl-disco" aria-hidden="true"><span></span></div>
+            <span class="pl-eyebrow">DÍA 2 · UNA PLAYLIST PARA TI</span>
+            <h1 id="plTitulo">15 canciones<br><em>que me recuerdan a ti.</em></h1>
+            <p class="pl-texto">He preparado una playlist con 15 canciones que me recuerdan a ti, cada una por un motivo distinto. Algunas, por un sitio; otras, por una época; y otras, simplemente por ti. Vamos una a una.</p>
+            <button class="pl-boton-principal" id="empezarPlaylist" type="button">EMPEZAR <span>↓</span></button>
+            <span class="pl-pie">15 CANCIONES · 15 MOTIVOS</span>
+        </div>
+
+        <div class="pl-recorrido" id="plRecorrido" hidden>
+            <div class="pl-progreso-linea"><span id="plProgresoRelleno"></span></div>
+            <div class="pl-foto-marco" id="plFotoMarco">
+                <div class="pl-foto-fondo" id="plFotoFondo"></div>
+                <img id="plFoto" src="" alt="">
+                <div class="pl-sin-foto" aria-hidden="true"><div class="pl-disco pl-disco-mini"><span></span></div><small>No se ha podido cargar la portada</small></div>
+                <span class="pl-foto-indice" id="plIndice">01 / 15</span>
+            </div>
+            <div class="pl-relato">
+                <span class="pl-capitulo" id="plCapitulo">CAPÍTULO</span>
+                <h2 id="plCancionTitulo">Canción</h2>
+                <span class="pl-artista" id="plArtista"></span>
+                <p id="plCancionTexto"></p>
+                <div class="pl-controles">
+                    <button id="plAnterior" class="pl-control" type="button" aria-label="Canción anterior">←</button>
+                    <span class="pl-pista">AVANZA CON CALMA · CADA CANCIÓN GUARDA ALGO</span>
+                    <button id="plSiguiente" class="pl-control" type="button" aria-label="Siguiente canción">→</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="pl-final pl-centro" id="plFinal" hidden>
+            <span class="pl-eyebrow">Y ESTA ES LA PLAYLIST COMPLETA</span>
+            <h2>Quince canciones,<br><em>una playlist con tu nombre.</em></h2>
+            <p class="pl-texto">Aquí las tienes todas juntas, para escucharlas cuando quieras. Y cada vez que suene alguna, espero que te acuerdes de por qué está aquí.</p>
+            <div class="pl-reproductor">
+                <iframe id="plReproductor" title="Playlist de Spotify para Ona" src="about:blank"
+                    data-src="https://open.spotify.com/embed/playlist/4UasETkVXOi9SVu9ved99p?utm_source=generator&theme=0"
+                    width="100%" height="460" frameborder="0" loading="lazy"
+                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+            </div>
+            <p class="pl-nota">Si has iniciado sesión en Spotify, se escuchan las canciones completas. Si no, se oyen fragmentos.</p>
+            <div class="pl-acciones">
+                <a class="pl-boton-secundario" href="https://open.spotify.com/playlist/4UasETkVXOi9SVu9ved99p" target="_blank" rel="noopener noreferrer">ABRIR EN SPOTIFY ↗</a>
+                <button id="repetirPlaylist" class="pl-boton-secundario" type="button">VOLVER A VER LAS CANCIONES</button>
+                <button id="plTerminar" class="pl-boton-principal" type="button">VOLVER A NUESTRO CALENDARIO <span>→</span></button>
+            </div>
+            <p class="pl-firma">Con todo mi amor</p>
+        </div>
+    </section>
+
     <script src="script.js"></script>
 
 </body>

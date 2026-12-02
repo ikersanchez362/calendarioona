@@ -19,24 +19,24 @@ const regalos = [
         texto: "Hoy toca ponerle música al día."
     },
     {
-        emoji: "💌",
-        titulo: "Una carta para ti",
-        texto: "Quiero que sepas lo importante que eres para mí. Gracias por formar parte de mi vida."
+        emoji: "✨",
+        titulo: "Rasca y gana",
+        texto: "Hay algo escondido aquí para ti."
     },
     {
-        emoji: "🎁",
-        titulo: "Una sorpresa",
-        texto: "Hoy tienes una sorpresa preparada. ¡Espero que te guste!"
+        emoji: "🃏",
+        titulo: "Busca la pareja",
+        texto: "Hoy toca jugar un ratito."
     },
     {
-        emoji: "🥰",
-        titulo: "Una razón para sonreír",
-        texto: "Tu sonrisa es una de mis cosas favoritas del mundo."
+        emoji: "💍",
+        titulo: "Un día muy especial",
+        texto: "Hoy es un día muy especial: ¡se casan mi padre y Ruth! ❤️\n\nHoy empieza una nueva etapa para ellos y tenemos la suerte de poder compartirla juntos. Lo más importante es disfrutar de cada momento, reír, emocionarnos, hacernos muchísimas fotos y guardar cada instante en nuestra memoria.\n\nQue sea un día lleno de alegría, cariño y momentos que recordemos siempre. Y esto no acaba aquí: con el paso de los días se actualizará este apartado con las fotos, anécdotas y momentos más bonitos de la boda, para que podamos volver a vivirlos siempre que queramos."
     },
     {
-        emoji: "🍿",
-        titulo: "Noche de películas",
-        texto: "Vale por una noche de películas juntos, manta y palomitas."
+        emoji: "🎊",
+        titulo: "Hace un año",
+        texto: "Hoy hace un año de aquella noche."
     },
     {
         emoji: "🌹",
@@ -137,7 +137,7 @@ const regalos = [
 
 // IMPORTANTE: Antes de publicar la web, cambia MODO_PRUEBA a false.
 const MODO_PRUEBA = false;
-const DIA_PRUEBA = 23;
+const DIA_PRUEBA = 24;
 
 function obtenerDiaDisponible() {
 
@@ -385,6 +385,21 @@ function abrirRegalo(indice, casilla) {
 
         if (indice === 1) {
             abrirExperienciaPlaylist();
+            return;
+        }
+
+        if (indice === 3) {
+            abrirExperienciaMemoria();
+            return;
+        }
+
+        if (indice === 5) {
+            abrirExperienciaCarta();
+            return;
+        }
+
+        if (indice === 2) {
+            abrirExperienciaRasca();
             return;
         }
 
@@ -1282,3 +1297,520 @@ if (plRecorrido) {
         if (dx < 0) avanzarPlaylist(); else retrocederPlaylist();
     }, { passive: true });
 }
+
+
+// ============================================
+// 15. EXPERIENCIA ESPECIAL: RASCA Y GANA (DÍA 3)
+// ============================================
+
+const ventanaRasca = document.getElementById("ventanaRasca");
+const canvasRasca = document.getElementById("canvasRasca");
+const rascaContenedor = document.getElementById("rascaContenedor");
+const rascaInstruccion = document.getElementById("rascaInstruccion");
+const botonCerrarRasca = document.getElementById("cerrarRasca");
+
+let rascando = false;
+let rascaCompletado = false;
+
+function prepararCanvasRasca() {
+    if (!canvasRasca || !rascaContenedor) return;
+
+    rascaCompletado = false;
+    canvasRasca.classList.remove("revelado");
+    if (rascaInstruccion) {
+        rascaInstruccion.textContent = "Desliza el dedo o el ratón sobre la tarjeta dorada";
+    }
+
+    const rect = rascaContenedor.getBoundingClientRect();
+    const ancho = rect.width || 360;
+    const alto = rect.height || 270;
+
+    canvasRasca.width = ancho;
+    canvasRasca.height = alto;
+
+    const ctx = canvasRasca.getContext("2d");
+    ctx.globalCompositeOperation = "source-over";
+
+    const gradiente = ctx.createLinearGradient(0, 0, ancho, alto);
+    gradiente.addColorStop(0, "#b88b43");
+    gradiente.addColorStop(0.35, "#f3dca5");
+    gradiente.addColorStop(0.65, "#c5984b");
+    gradiente.addColorStop(1, "#9a6f2e");
+
+    ctx.fillStyle = gradiente;
+    ctx.fillRect(0, 0, ancho, alto);
+
+    ctx.strokeStyle = "rgba(16, 42, 32, 0.25)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(10, 10, ancho - 20, alto - 20);
+
+    ctx.fillStyle = "#102a20";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "600 13px Montserrat, sans-serif";
+    ctx.fillText("✦  RASCA AQUÍ  ✦", ancho / 2, alto / 2);
+}
+
+function rascarEnPunto(clienteX, clienteY) {
+    if (!canvasRasca || rascaCompletado) return;
+
+    const rect = canvasRasca.getBoundingClientRect();
+    const x = clienteX - rect.left;
+    const y = clienteY - rect.top;
+
+    const ctx = canvasRasca.getContext("2d");
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath();
+    ctx.arc(x, y, 24, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+function comprobarPorcentajeRascado() {
+    if (!canvasRasca || rascaCompletado) return;
+
+    const ctx = canvasRasca.getContext("2d");
+    const datos = ctx.getImageData(0, 0, canvasRasca.width, canvasRasca.height).data;
+    let transparentes = 0;
+    const totalPixeles = datos.length / 4;
+
+    for (let i = 3; i < datos.length; i += 64) {
+        if (datos[i] === 0) transparentes++;
+    }
+
+    const porcentaje = transparentes / (totalPixeles / 16);
+
+    if (porcentaje > 0.55) {
+        rascaCompletado = true;
+        canvasRasca.classList.add("revelado");
+        if (rascaInstruccion) {
+            rascaInstruccion.textContent = "♥  Para siempre nosotros  ♥";
+        }
+    }
+}
+
+function abrirExperienciaRasca() {
+    if (!ventanaRasca) return;
+    const ventanaNormal = document.getElementById("ventana");
+    if (ventanaNormal) ventanaNormal.classList.remove("activa");
+
+    ventanaRasca.classList.add("activa");
+    requestAnimationFrame(prepararCanvasRasca);
+}
+
+function cerrarExperienciaRasca() {
+    if (ventanaRasca) ventanaRasca.classList.remove("activa");
+}
+
+if (canvasRasca) {
+    canvasRasca.addEventListener("pointerdown", (e) => {
+        rascando = true;
+        canvasRasca.setPointerCapture(e.pointerId);
+        rascarEnPunto(e.clientX, e.clientY);
+    });
+
+    canvasRasca.addEventListener("pointermove", (e) => {
+        if (!rascando) return;
+        rascarEnPunto(e.clientX, e.clientY);
+    });
+
+    const finalizarTrazo = () => {
+        if (!rascando) return;
+        rascando = false;
+        comprobarPorcentajeRascado();
+    };
+
+    canvasRasca.addEventListener("pointerup", finalizarTrazo);
+    canvasRasca.addEventListener("pointercancel", finalizarTrazo);
+}
+
+if (botonCerrarRasca) {
+    botonCerrarRasca.addEventListener("click", cerrarExperienciaRasca);
+}
+
+if (ventanaRasca) {
+    ventanaRasca.addEventListener("click", (e) => {
+        if (e.target.id === "ventanaRasca") cerrarExperienciaRasca();
+    });
+}
+
+
+
+// ============================================
+// 16. EXPERIENCIA ESPECIAL: BUSCA LA PAREJA (DÍA 4)
+// ============================================
+// 8 fotos = 16 cartas. Las fotos están en la carpeta "memoria/" (foto-01.jpeg ... foto-08.jpeg).
+// Para cambiar una foto, sustituye el archivo. Para añadir más parejas, añade
+// una línea al array y la foto correspondiente (el tablero se ajusta solo).
+
+const FOTOS_MEMORIA = [
+    { ruta: "memoria/foto-01.jpeg", descripcion: "Una gata de pelaje tricolor" },
+    { ruta: "memoria/foto-02.jpeg", descripcion: "Los dos tumbados" },
+    { ruta: "memoria/foto-03.jpeg", descripcion: "Tú sonriendo en un restaurante" },
+    { ruta: "memoria/foto-04.jpeg", descripcion: "Una calculadora Casio" },
+    { ruta: "memoria/foto-05.jpeg", descripcion: "Un selfie tuyo" },
+    { ruta: "memoria/foto-06.jpeg", descripcion: "Dos helados" },
+    { ruta: "memoria/foto-07.jpeg", descripcion: "Un abrazo" },
+    { ruta: "memoria/foto-08.jpeg", descripcion: "Un selfie en la playa" }
+];
+
+const experienciaMemoria = document.getElementById("experienciaMemoria");
+const memTablero = document.getElementById("memTablero");
+const memVictoria = document.getElementById("memVictoria");
+let memCartas = [];
+let memAbiertas = [];
+let memBloqueado = false;
+let memMovimientos = 0;
+let memParejas = 0;
+let memInicio = null;
+let memReloj = null;
+let memTemporizadores = [];
+
+function memFormatearTiempo(segundos) {
+    const m = Math.floor(segundos / 60);
+    const s = String(segundos % 60).padStart(2, "0");
+    return `${m}:${s}`;
+}
+
+function memSegundos() {
+    return memInicio ? Math.floor((Date.now() - memInicio) / 1000) : 0;
+}
+
+function memPararReloj() {
+    if (memReloj) clearInterval(memReloj);
+    memReloj = null;
+}
+
+function memLimpiarTemporizadores() {
+    memTemporizadores.forEach(clearTimeout);
+    memTemporizadores = [];
+}
+
+function memBarajar(lista) {
+    const copia = lista.slice();
+    for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+    }
+    return copia;
+}
+
+function memActualizarMarcador() {
+    document.getElementById("memMovimientos").textContent = memMovimientos;
+    document.getElementById("memParejas").textContent = `${memParejas} / ${FOTOS_MEMORIA.length}`;
+    document.getElementById("memTiempo").textContent = memFormatearTiempo(memSegundos());
+}
+
+function memEtiqueta(carta) {
+    const estado = carta.girada ? carta.foto.descripcion : "boca abajo";
+    return `Carta ${carta.posicion + 1}, ${estado}${carta.acertada ? ", pareja encontrada" : ""}`;
+}
+
+function memPintarCarta(carta) {
+    carta.boton.classList.toggle("girada", carta.girada || carta.acertada);
+    carta.boton.classList.toggle("acertada", carta.acertada);
+    carta.boton.setAttribute("aria-label", memEtiqueta(carta));
+    carta.boton.disabled = carta.acertada;
+}
+
+function memNuevaPartida() {
+    memLimpiarTemporizadores();
+    memPararReloj();
+    memAbiertas = [];
+    memBloqueado = false;
+    memMovimientos = 0;
+    memParejas = 0;
+    memInicio = null;
+    memVictoria.hidden = true;
+    memTablero.innerHTML = "";
+
+    const baraja = memBarajar([...FOTOS_MEMORIA, ...FOTOS_MEMORIA].map((foto, i) => ({ foto, par: FOTOS_MEMORIA.indexOf(foto) })));
+
+    memCartas = baraja.map((datos, posicion) => {
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.className = "mem-carta";
+        boton.innerHTML =
+            '<span class="mem-carta-interior">' +
+                '<span class="mem-cara mem-trasera" aria-hidden="true">✦</span>' +
+                '<span class="mem-cara mem-frontal" aria-hidden="true"><img alt="" draggable="false"></span>' +
+            '</span>';
+        boton.querySelector("img").src = datos.foto.ruta;
+
+        const carta = { boton, foto: datos.foto, par: datos.par, posicion, girada: false, acertada: false };
+        boton.addEventListener("click", () => memVoltear(carta));
+        memPintarCarta(carta);
+        memTablero.appendChild(boton);
+        return carta;
+    });
+
+    memActualizarMarcador();
+}
+
+function memVoltear(carta) {
+    if (memBloqueado || carta.girada || carta.acertada) return;
+
+    if (!memInicio) {
+        memInicio = Date.now();
+        memReloj = setInterval(memActualizarMarcador, 1000);
+    }
+
+    carta.girada = true;
+    memPintarCarta(carta);
+    memAbiertas.push(carta);
+
+    if (memAbiertas.length < 2) return;
+
+    memMovimientos++;
+    const [a, b] = memAbiertas;
+
+    if (a.par === b.par) {
+        a.acertada = b.acertada = true;
+        memParejas++;
+        memAbiertas = [];
+        memPintarCarta(a);
+        memPintarCarta(b);
+        memActualizarMarcador();
+        if (memParejas === FOTOS_MEMORIA.length) {
+            memTemporizadores.push(setTimeout(memMostrarVictoria, 1100));
+        }
+    } else {
+        memBloqueado = true;
+        memActualizarMarcador();
+        memTemporizadores.push(setTimeout(() => {
+            a.girada = b.girada = false;
+            memPintarCarta(a);
+            memPintarCarta(b);
+            memAbiertas = [];
+            memBloqueado = false;
+        }, 950));
+    }
+}
+
+function memMostrarVictoria() {
+    const segundos = memSegundos();
+    memPararReloj();
+    memActualizarMarcador();
+    document.getElementById("memVictoriaDatos").textContent =
+        `${memMovimientos} movimientos · ${memFormatearTiempo(segundos)}`;
+
+    const collage = document.getElementById("memCollage");
+    collage.innerHTML = "";
+    FOTOS_MEMORIA.forEach((foto) => {
+        const img = document.createElement("img");
+        img.src = foto.ruta;
+        img.alt = "";
+        collage.appendChild(img);
+    });
+
+    memVictoria.hidden = false;
+    memVictoria.scrollTop = 0;
+    const boton = document.getElementById("memTerminar");
+    if (boton) boton.focus();
+}
+
+function abrirExperienciaMemoria() {
+    if (!experienciaMemoria) return;
+    const ventana = document.getElementById("ventana");
+    if (ventana) ventana.classList.remove("activa");
+    experienciaMemoria.classList.add("activa");
+    experienciaMemoria.setAttribute("aria-hidden", "false");
+    document.body.classList.add("memoria-abierto");
+    experienciaMemoria.scrollTop = 0;
+    memNuevaPartida();
+}
+
+function cerrarExperienciaMemoria() {
+    if (!experienciaMemoria) return;
+    memLimpiarTemporizadores();
+    memPararReloj();
+    experienciaMemoria.classList.remove("activa");
+    experienciaMemoria.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("memoria-abierto");
+}
+
+[
+    ["memSalir", cerrarExperienciaMemoria],
+    ["memReiniciar", memNuevaPartida],
+    ["memOtraVez", memNuevaPartida],
+    ["memTerminar", cerrarExperienciaMemoria]
+].forEach(([id, accion]) => {
+    const boton = document.getElementById(id);
+    if (boton) boton.addEventListener("click", accion);
+});
+
+document.addEventListener("keydown", (evento) => {
+    if (!experienciaMemoria || !experienciaMemoria.classList.contains("activa")) return;
+    if (evento.key === "Escape") cerrarExperienciaMemoria();
+});
+
+
+
+// ============================================
+// 17. EXPERIENCIA ESPECIAL: CARTA DE FIESTA (DÍA 6)
+// ============================================
+// El texto de la carta está directamente en index.html (sección "experienciaCarta").
+
+const experienciaCarta = document.getElementById("experienciaCarta");
+const ctSobre = document.getElementById("ctSobre");
+const ctSobreZona = document.getElementById("ctSobreZona");
+const ctCarta = document.getElementById("ctCarta");
+const ctConfeti = document.getElementById("ctConfeti");
+const ctMenosMovimiento = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+let ctTemporizadores = [];
+let ctAnimacion = null;
+
+function ctLimpiarTemporizadores() {
+    ctTemporizadores.forEach(clearTimeout);
+    ctTemporizadores = [];
+}
+
+function ctDetenerConfeti() {
+    if (ctAnimacion) cancelAnimationFrame(ctAnimacion);
+    ctAnimacion = null;
+    if (ctConfeti) {
+        const ctx = ctConfeti.getContext("2d");
+        if (ctx) ctx.clearRect(0, 0, ctConfeti.width, ctConfeti.height);
+    }
+}
+
+function ctLanzarConfeti(cantidad = 170) {
+    if (!ctConfeti || ctMenosMovimiento) return;
+    const ctx = ctConfeti.getContext("2d");
+    if (!ctx) return;
+
+    ctDetenerConfeti();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const ancho = window.innerWidth;
+    const alto = window.innerHeight;
+    ctConfeti.width = ancho * dpr;
+    ctConfeti.height = alto * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const colores = ["#e3c58f", "#ff4fa3", "#4fd8ff", "#ffffff", "#b388ff", "#ffd166"];
+    const origenes = [
+        { x: ancho * 0.5, y: alto * 0.6, inclinacion: 0 },
+        { x: ancho * 0.05, y: alto * 0.85, inclinacion: 0.55 },
+        { x: ancho * 0.95, y: alto * 0.85, inclinacion: -0.55 }
+    ];
+
+    const piezas = Array.from({ length: cantidad }, () => {
+        const o = origenes[Math.floor(Math.random() * origenes.length)];
+        const angulo = -Math.PI / 2 + o.inclinacion + (Math.random() - 0.5) * 1.5;
+        const velocidad = 8 + Math.random() * 10;
+        return {
+            x: o.x + (Math.random() - 0.5) * 60,
+            y: o.y,
+            vx: Math.cos(angulo) * velocidad,
+            vy: Math.sin(angulo) * velocidad,
+            ancho: 6 + Math.random() * 7,
+            alto: 4 + Math.random() * 6,
+            giro: Math.random() * Math.PI * 2,
+            velGiro: (Math.random() - 0.5) * 0.4,
+            color: colores[Math.floor(Math.random() * colores.length)],
+            redonda: Math.random() < 0.25
+        };
+    });
+
+    const inicio = performance.now();
+    const paso = (ahora) => {
+        ctx.clearRect(0, 0, ancho, alto);
+        let vivas = 0;
+        for (const p of piezas) {
+            p.vy += 0.24;
+            p.vx *= 0.992;
+            p.vy *= 0.992;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.giro += p.velGiro;
+            if (p.y > alto + 30) continue;
+            vivas++;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.giro);
+            ctx.fillStyle = p.color;
+            if (p.redonda) {
+                ctx.beginPath();
+                ctx.arc(0, 0, p.ancho / 2, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                ctx.fillRect(-p.ancho / 2, -p.alto / 2, p.ancho, p.alto);
+            }
+            ctx.restore();
+        }
+        if (vivas && ahora - inicio < 7000) {
+            ctAnimacion = requestAnimationFrame(paso);
+        } else {
+            ctx.clearRect(0, 0, ancho, alto);
+            ctAnimacion = null;
+        }
+    };
+    ctAnimacion = requestAnimationFrame(paso);
+}
+
+function ctReiniciarCarta() {
+    ctLimpiarTemporizadores();
+    ctDetenerConfeti();
+    if (ctSobre) ctSobre.classList.remove("abierto");
+    if (ctSobreZona) ctSobreZona.classList.remove("saliendo");
+    if (ctSobreZona) ctSobreZona.hidden = false;
+    if (ctCarta) ctCarta.hidden = true;
+    document.querySelectorAll("#ctCarta .ct-parrafo, #ctCarta .ct-firma").forEach((el) => el.classList.remove("visible"));
+}
+
+function ctAbrirSobre() {
+    if (!ctSobre || ctSobre.classList.contains("abierto")) return;
+    ctSobre.classList.add("abierto");
+    ctSobre.disabled = true;
+
+    const espera = ctMenosMovimiento ? 0 : 900;
+    ctTemporizadores.push(setTimeout(() => {
+        if (ctSobreZona) ctSobreZona.classList.add("saliendo");
+        ctTemporizadores.push(setTimeout(() => {
+            ctSobreZona.hidden = true;
+            ctCarta.hidden = false;
+            experienciaCarta.scrollTop = 0;
+            ctLanzarConfeti();
+
+            const lineas = Array.from(document.querySelectorAll("#ctCarta .ct-parrafo, #ctCarta .ct-firma"));
+            lineas.forEach((el, i) => {
+                ctTemporizadores.push(setTimeout(() => el.classList.add("visible"), ctMenosMovimiento ? 0 : 500 + i * 1100));
+            });
+        }, ctMenosMovimiento ? 0 : 450));
+    }, espera));
+}
+
+function abrirExperienciaCarta() {
+    if (!experienciaCarta) return;
+    const ventana = document.getElementById("ventana");
+    if (ventana) ventana.classList.remove("activa");
+    ctReiniciarCarta();
+    if (ctSobre) ctSobre.disabled = false;
+    experienciaCarta.classList.add("activa");
+    experienciaCarta.setAttribute("aria-hidden", "false");
+    document.body.classList.add("carta-abierta");
+    experienciaCarta.scrollTop = 0;
+    if (ctSobre) ctSobre.focus({ preventScroll: true });
+}
+
+function cerrarExperienciaCarta() {
+    if (!experienciaCarta) return;
+    ctReiniciarCarta();
+    experienciaCarta.classList.remove("activa");
+    experienciaCarta.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("carta-abierta");
+}
+
+[
+    ["ctSalir", cerrarExperienciaCarta],
+    ["ctSobre", ctAbrirSobre],
+    ["ctMasConfeti", () => ctLanzarConfeti(190)],
+    ["ctTerminar", cerrarExperienciaCarta]
+].forEach(([id, accion]) => {
+    const boton = document.getElementById(id);
+    if (boton) boton.addEventListener("click", accion);
+});
+
+document.addEventListener("keydown", (evento) => {
+    if (!experienciaCarta || !experienciaCarta.classList.contains("activa")) return;
+    if (evento.key === "Escape") cerrarExperienciaCarta();
+});

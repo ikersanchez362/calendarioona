@@ -127,6 +127,32 @@
     </div>
 
 
+    <!-- EXPERIENCIA ESPECIAL: RASCA Y GANA, DÍA 3 -->
+    <div class="ventana" id="ventanaRasca" role="dialog" aria-modal="true" aria-labelledby="rascaTitulo">
+        <div class="contenido-ventana contenido-rasca">
+            <button class="cerrar" id="cerrarRasca" type="button" aria-label="Cerrar rasca">×</button>
+
+            <p class="subtitulo">DÍA 03 · SORPRESA OCULTA</p>
+            <h2 id="rascaTitulo">Rasca para descubrir</h2>
+            <div class="linea-dorada"></div>
+
+            <div class="rasca-contenedor" id="rascaContenedor">
+                <div class="rasca-premio">
+                    <img src="dia3.jpeg" alt="Nosotros dos" class="rasca-foto">
+                    <div class="rasca-mensaje-overlay">
+                        <span class="rasca-te-amo">Te amo</span>
+                    </div>
+                </div>
+
+                <canvas id="canvasRasca"></canvas>
+            </div>
+
+            <p class="rasca-instruccion" id="rascaInstruccion">Desliza el dedo o el ratón sobre la tarjeta dorada</p>
+            <p class="firma">Con todo mi amor</p>
+        </div>
+    </div>
+
+
     <!-- EXPERIENCIA ESPECIAL: PARÍS, DÍA 23 -->
     <section class="experiencia-paris" id="experienciaParis" aria-hidden="true">
         <div class="paris-topbar">
@@ -348,6 +374,92 @@
                 <button id="plTerminar" class="pl-boton-principal" type="button">VOLVER A NUESTRO CALENDARIO <span>→</span></button>
             </div>
             <p class="pl-firma">Con todo mi amor</p>
+        </div>
+    </section>
+
+        <!-- EXPERIENCIA ESPECIAL: BUSCA LA PAREJA, DÍA 4 -->
+    <section class="experiencia-memoria" id="experienciaMemoria" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="memTitulo">
+        <div class="mem-topbar">
+            <span class="mem-marca">UN JUEGO PARA TI</span>
+            <span class="mem-fecha">DÍA 4 · BUSCA LA PAREJA</span>
+            <button class="mem-salir" id="memSalir" type="button" aria-label="Volver al calendario">×</button>
+        </div>
+
+        <div class="mem-contenido">
+            <span class="mem-eyebrow">DÍA 4 · UN JUEGO PARA TI</span>
+            <h1 id="memTitulo">Encuentra<br><em>las parejas.</em></h1>
+            <p class="mem-texto">Dale la vuelta a las cartas y encuentra las 8 parejas. Detrás de cada una hay un recuerdo.</p>
+
+            <div class="mem-marcador" aria-live="polite">
+                <div><span>MOVIMIENTOS</span><b id="memMovimientos">0</b></div>
+                <div><span>PAREJAS</span><b id="memParejas">0 / 8</b></div>
+                <div><span>TIEMPO</span><b id="memTiempo">0:00</b></div>
+            </div>
+
+            <div class="mem-tablero" id="memTablero" role="group" aria-label="Tablero de cartas"></div>
+
+            <div class="mem-acciones">
+                <button id="memReiniciar" class="mem-boton-secundario" type="button">REINICIAR EL JUEGO</button>
+            </div>
+        </div>
+
+        <div class="mem-victoria" id="memVictoria" hidden role="dialog" aria-modal="true" aria-labelledby="memVictoriaTitulo">
+            <div class="mem-victoria-caja">
+                <span class="mem-corazon" aria-hidden="true">♥</span>
+                <span class="mem-eyebrow">PAREJAS COMPLETADAS</span>
+                <h2 id="memVictoriaTitulo">¡Lo has<br><em>conseguido!</em></h2>
+                <p class="mem-victoria-datos" id="memVictoriaDatos"></p>
+                <div class="mem-collage" id="memCollage" aria-hidden="true"></div>
+                <p class="mem-victoria-texto">Ocho fotos, ocho recuerdos y una sola conclusión: me encanta tener tantos momentos contigo.</p>
+                <div class="mem-acciones">
+                    <button id="memOtraVez" class="mem-boton-secundario" type="button">JUGAR OTRA VEZ</button>
+                    <button id="memTerminar" class="mem-boton-principal" type="button">VOLVER A NUESTRO CALENDARIO <span>→</span></button>
+                </div>
+                <p class="mem-firma">Con todo mi amor</p>
+            </div>
+        </div>
+    </section>
+
+        <!-- EXPERIENCIA ESPECIAL: CARTA DE FIESTA, DÍA 6 -->
+    <section class="experiencia-carta" id="experienciaCarta" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="ctTitulo">
+        <div class="ct-luces" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="ct-bola" aria-hidden="true"></div>
+        <canvas class="ct-confeti" id="ctConfeti" aria-hidden="true"></canvas>
+
+        <div class="ct-topbar">
+            <span class="ct-marca">UNA CARTA PARA TI</span>
+            <span class="ct-fecha">DÍA 6 · UNA NOCHE EN PRIVÉE</span>
+            <button class="ct-salir" id="ctSalir" type="button" aria-label="Volver al calendario">×</button>
+        </div>
+
+        <div class="ct-escena">
+            <div class="ct-sobre-zona" id="ctSobreZona">
+                <span class="ct-eyebrow">DÍA 6 · HACE UN AÑO</span>
+                <h1 id="ctTitulo">Una carta<br><em>para Ona.</em></h1>
+                <button class="ct-sobre" id="ctSobre" type="button" aria-label="Abrir la carta">
+                    <span class="ct-sobre-fondo"></span>
+                    <span class="ct-solapa"></span>
+                    <span class="ct-sello">♥</span>
+                </button>
+                <p class="ct-pista">TOCA EL SOBRE PARA ABRIRLO</p>
+            </div>
+
+            <article class="ct-carta" id="ctCarta" hidden>
+                <div class="ct-papel">
+                    <p class="ct-fecha-carta">Privée · hace un año</p>
+                    <p class="ct-saludo">Para Ona,</p>
+                    <div class="ct-cuerpo">
+                        <p class="ct-parrafo">Hoy hace un año de aquella noche de Privée de la que siempre me acordaré, aunque no me acuerde ni de la mitad de la noche.</p>
+                        <p class="ct-parrafo">Ese día fue una de las partes que desencadenó que se formara nuestra relación y agradezco muchísimo que haya pasado.</p>
+                        <p class="ct-parrafo">Tú lo sabes, pero te quiero con todo mi corazón y estoy seguro de que esta noche se nos quedará marcada de por vida. 🎊❤️</p>
+                    </div>
+                    <p class="ct-firma">Con todo mi amor</p>
+                </div>
+                <div class="ct-acciones">
+                    <button id="ctMasConfeti" class="ct-boton-secundario" type="button">🎉 MÁS CONFETI</button>
+                    <button id="ctTerminar" class="ct-boton-principal" type="button">VOLVER A NUESTRO CALENDARIO <span>→</span></button>
+                </div>
+            </article>
         </div>
     </section>
 

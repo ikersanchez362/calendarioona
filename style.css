@@ -3134,73 +3134,14 @@ body.carta-abierta { overflow: hidden; }
     .experiencia-carta *, .experiencia-carta *::before, .experiencia-carta *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-/* =====================================================
-   COMPATIBILIDAD MÓVIL · CARTAS DEL JUEGO DE MEMORIA
-   Evita fallos de renderizado 3D en algunos navegadores
-   móviles al mostrar la cara con la fotografía.
-===================================================== */
-@media (max-width: 800px), (hover: none) and (pointer: coarse) {
-    .mem-carta {
-        perspective: none;
-        -webkit-perspective: none;
-    }
-
-    .mem-carta-interior {
-        transform: none !important;
-        -webkit-transform: none !important;
-        transform-style: flat;
-        -webkit-transform-style: flat;
-        transition: none;
-    }
-
-    .mem-cara {
-        backface-visibility: visible;
-        -webkit-backface-visibility: visible;
-    }
-
-    .mem-trasera {
-        opacity: 1;
-        visibility: visible;
-        transform: scaleX(1);
-        -webkit-transform: scaleX(1);
-        transition: opacity .22s ease, transform .28s ease, visibility .22s;
-    }
-
-    .mem-frontal {
-        opacity: 0;
-        visibility: hidden;
-        transform: scaleX(.82);
-        -webkit-transform: scaleX(.82);
-        transition: opacity .22s ease, transform .28s ease, visibility .22s;
-    }
-
-    .mem-carta.girada .mem-trasera,
-    .mem-carta.acertada .mem-trasera {
-        opacity: 0;
-        visibility: hidden;
-        transform: scaleX(.82);
-        -webkit-transform: scaleX(.82);
-    }
-
-    .mem-carta.girada .mem-frontal,
-    .mem-carta.acertada .mem-frontal {
-        opacity: 1;
-        visibility: visible;
-        transform: scaleX(1);
-        -webkit-transform: scaleX(1);
-    }
-
-    .mem-carta.acertada .mem-carta-interior {
-        animation: none;
-    }
-
-    .mem-carta.acertada .mem-frontal {
-        animation: memAciertoMovil .5s ease .25s both;
-    }
-
-    @keyframes memAciertoMovil {
-        0% { transform: scaleX(1) scale(1); }
-        50% { transform: scaleX(1) scale(1.06); }
-        100% { transform: scaleX(1) scale(1); }
-    }
-}
+/* ===== FIX MÓVIL · DÍA 4 (Busca la pareja) =====
+   Safari/Chrome móvil fallan con preserve-3d + backface-visibility + overflow:hidden + border-radius
+   dentro de un <button>: la foto no se ve. Se sustituye por un giro plano y el cambio de cara
+   se hace con opacidad a mitad del giro (funciona igual en todos los navegadores). */
+.mem-carta-interior { -webkit-transform-style: flat; transform-style: flat; }
+.mem-cara { -webkit-backface-visibility: visible; backface-visibility: visible; }
+.mem-trasera { opacity: 1; transition: opacity 0s linear .25s, border-color .25s, box-shadow .25s; }
+.mem-frontal { opacity: 0; transition: opacity 0s linear .25s; }
+.mem-carta.girada .mem-trasera { opacity: 0; }
+.mem-carta.girada .mem-frontal { opacity: 1; }
+.mem-frontal img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; pointer-events: none; }

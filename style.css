@@ -3133,3 +3133,74 @@ body.carta-abierta { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
     .experiencia-carta *, .experiencia-carta *::before, .experiencia-carta *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* =====================================================
+   COMPATIBILIDAD MÓVIL · CARTAS DEL JUEGO DE MEMORIA
+   Evita fallos de renderizado 3D en algunos navegadores
+   móviles al mostrar la cara con la fotografía.
+===================================================== */
+@media (max-width: 800px), (hover: none) and (pointer: coarse) {
+    .mem-carta {
+        perspective: none;
+        -webkit-perspective: none;
+    }
+
+    .mem-carta-interior {
+        transform: none !important;
+        -webkit-transform: none !important;
+        transform-style: flat;
+        -webkit-transform-style: flat;
+        transition: none;
+    }
+
+    .mem-cara {
+        backface-visibility: visible;
+        -webkit-backface-visibility: visible;
+    }
+
+    .mem-trasera {
+        opacity: 1;
+        visibility: visible;
+        transform: scaleX(1);
+        -webkit-transform: scaleX(1);
+        transition: opacity .22s ease, transform .28s ease, visibility .22s;
+    }
+
+    .mem-frontal {
+        opacity: 0;
+        visibility: hidden;
+        transform: scaleX(.82);
+        -webkit-transform: scaleX(.82);
+        transition: opacity .22s ease, transform .28s ease, visibility .22s;
+    }
+
+    .mem-carta.girada .mem-trasera,
+    .mem-carta.acertada .mem-trasera {
+        opacity: 0;
+        visibility: hidden;
+        transform: scaleX(.82);
+        -webkit-transform: scaleX(.82);
+    }
+
+    .mem-carta.girada .mem-frontal,
+    .mem-carta.acertada .mem-frontal {
+        opacity: 1;
+        visibility: visible;
+        transform: scaleX(1);
+        -webkit-transform: scaleX(1);
+    }
+
+    .mem-carta.acertada .mem-carta-interior {
+        animation: none;
+    }
+
+    .mem-carta.acertada .mem-frontal {
+        animation: memAciertoMovil .5s ease .25s both;
+    }
+
+    @keyframes memAciertoMovil {
+        0% { transform: scaleX(1) scale(1); }
+        50% { transform: scaleX(1) scale(1.06); }
+        100% { transform: scaleX(1) scale(1); }
+    }
+}

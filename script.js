@@ -39,9 +39,9 @@ const regalos = [
         texto: "Hoy hace un año de aquella noche."
     },
     {
-        emoji: "🌹",
-        titulo: "Un pequeño detalle",
-        texto: "No necesito una fecha especial para recordarte lo mucho que te quiero."
+        emoji: "🎡",
+        titulo: "La ruleta de las citas",
+        texto: "Hoy el destino decide tu próxima cita."
     },
     {
         emoji: "📷",
@@ -64,9 +64,9 @@ const regalos = [
         texto: "Hoy toca escuchar una canción que me recuerde a nosotros."
     },
     {
-        emoji: "🍕",
-        titulo: "Vale por una cita",
-        texto: "Hoy eliges tú el plan y yo me encargo de disfrutarlo contigo."
+        emoji: "🌹",
+        titulo: "Una rosa para ti",
+        texto: "Hoy florece algo especial para ti."
     },
     {
         emoji: "💗",
@@ -415,6 +415,16 @@ function abrirRegalo(indice, casilla) {
 
         if (indice === 9) {
             abrirExperienciaMalaga();
+            return;
+        }
+
+        if (indice === 6) {
+            abrirExperienciaRuleta();
+            return;
+        }
+
+        if (indice === 11) {
+            abrirExperienciaRosa();
             return;
         }
 
@@ -1813,4 +1823,365 @@ function cerrarExperienciaCarta() {
 document.addEventListener("keydown", (evento) => {
     if (!experienciaCarta || !experienciaCarta.classList.contains("activa")) return;
     if (evento.key === "Escape") cerrarExperienciaCarta();
+});
+
+
+// ============================================
+// 18. EXPERIENCIA ESPECIAL: RULETA DE CITAS (DÍA 7)
+// ============================================
+// SOLO SE PUEDE GIRAR UNA VEZ. El resultado depende de RULETA_SEMILLA, así que sale igual en
+// cualquier móvil u ordenador: borrar los datos del navegador no sirve para conseguir otra cita.
+// - Para cambiar qué cita toca: cambia el texto de RULETA_SEMILLA (y prueba hasta que salga la que quieras).
+// - Para editar las citas: RULETA_OPCIONES (puedes poner entre 4 y 12; mejor un número par).
+// - Para volver a probarla en tu navegador: en la consola escribe localStorage.removeItem("ona_ruleta_dia7_v1")
+
+const RULETA_SEMILLA = "ona-3";
+const CLAVE_RULETA = "ona_ruleta_dia7_v1";
+
+const RULETA_OPCIONES = [
+    { emoji: "🍣", corto: "SUSHI",    titulo: "Una cena de sushi",        detalle: "Hoy toca sushi, y tú pides primero." },
+    { emoji: "🎬", corto: "CINE",     titulo: "Noche de cine",            detalle: "Peli, palomitas y tú eliges la película." },
+    { emoji: "🛍️", corto: "COMPRAS",  titulo: "Tarde de compras",         detalle: "Una tarde de tiendas para ti. Tú eliges el sitio y yo te acompaño." },
+    { emoji: "🥂", corto: "CENA TOP", titulo: "Cena en un sitio top",     detalle: "Una cena en un sitio bonito y especial, de los que se recuerdan." },
+    { emoji: "🌅", corto: "PASEO",    titulo: "Paseo al atardecer",       detalle: "Caminar juntos mientras cae el sol, sin móviles ni prisas." },
+    { emoji: "🎁", corto: "SORPRESA", titulo: "Plan sorpresa",            detalle: "Yo lo organizo todo y tú solo te dejas llevar." }
+];
+
+const experienciaRuleta = document.getElementById("experienciaRuleta");
+const rlRueda = document.getElementById("rlRueda");
+const rlBoton = document.getElementById("rlGirar");
+const rlAviso = document.getElementById("rlAviso");
+const rlVale = document.getElementById("rlVale");
+const rlReducir = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+let rlGirando = false;
+let rlConstruida = false;
+let rlTemporizadores = [];
+
+function rlHash(texto) {
+    let h = 2166136261;
+    for (let i = 0; i < texto.length; i++) {
+        h ^= texto.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+}
+
+function rlIndiceResultado() {
+    return rlHash(RULETA_SEMILLA) % RULETA_OPCIONES.length;
+}
+
+function rlLeerTirada() {
+    try {
+        const datos = JSON.parse(localStorage.getItem(CLAVE_RULETA));
+        return datos && datos.fecha ? datos : null;
+    } catch (error) {
+        return null;
+    }
+}
+
+function rlGuardarTirada() {
+    const datos = { fecha: new Date().toISOString() };
+    try {
+        localStorage.setItem(CLAVE_RULETA, JSON.stringify(datos));
+    } catch (error) {
+        console.warn("No se pudo guardar la tirada.", error);
+    }
+    return datos;
+}
+
+function rlLimpiarTemporizadores() {
+    rlTemporizadores.forEach(clearTimeout);
+    rlTemporizadores = [];
+}
+
+function rlConstruirRueda() {
+    if (!rlRueda || rlConstruida) return;
+    rlConstruida = true;
+
+    const n = RULETA_OPCIONES.length;
+    const seg = 360 / n;
+    const R = 186;
+    const punto = (angulo, radio) => {
+        const t = angulo * Math.PI / 180;
+        return [200 + radio * Math.sin(t), 200 - radio * Math.cos(t)];
+    };
+
+    let svg = '<circle cx="200" cy="200" r="198" fill="#c9a463"/><circle cx="200" cy="200" r="190" fill="#0a2219"/>';
+
+    RULETA_OPCIONES.forEach((opcion, i) => {
+        const [x1, y1] = punto(i * seg, R);
+        const [x2, y2] = punto((i + 1) * seg, R);
+        const grande = seg > 180 ? 1 : 0;
+        svg += `<path class="rl-sector ${i % 2 ? "rl-par" : "rl-impar"}" data-i="${i}" d="M200 200 L${x1.toFixed(2)} ${y1.toFixed(2)} A${R} ${R} 0 ${grande} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z"/>`;
+    });
+
+    RULETA_OPCIONES.forEach((opcion, i) => {
+        const medio = (i + 0.5) * seg;
+        svg += `<g class="rl-sector-texto" data-i="${i}" transform="rotate(${medio.toFixed(2)} 200 200)">` +
+               `<text class="rl-emoji" x="200" y="68" text-anchor="middle">${opcion.emoji}</text>` +
+               `<text class="rl-etiqueta" x="200" y="102" text-anchor="middle">${opcion.corto}</text></g>`;
+    });
+
+    for (let i = 0; i < n * 3; i++) {
+        const [x, y] = punto(i * 360 / (n * 3), 194);
+        svg += `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="2.6" fill="${i % 2 ? "#fff6e4" : "#7a5a22"}"/>`;
+    }
+
+    rlRueda.innerHTML = svg;
+}
+
+function rlPonerRotacion(grados) {
+    rlRueda.style.transition = "none";
+    rlRueda.style.transform = `rotate(${grados}deg)`;
+    void rlRueda.getBoundingClientRect();
+    rlRueda.style.transition = "";
+}
+
+function rlMarcarGanadora(i) {
+    rlRueda.querySelectorAll("[data-i]").forEach((el) => {
+        el.classList.toggle("ganadora", Number(el.dataset.i) === i);
+    });
+}
+
+function rlMostrarVale(i, tirada) {
+    const opcion = RULETA_OPCIONES[i];
+    const fecha = new Date(tirada.fecha).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
+    document.getElementById("rlValeEmoji").textContent = opcion.emoji;
+    document.getElementById("rlValeTitulo").textContent = opcion.titulo;
+    document.getElementById("rlValeDetalle").textContent = opcion.detalle;
+    document.getElementById("rlValeFecha").textContent = `Tirada el ${fecha}`;
+    document.getElementById("rlValeCodigo").textContent = `Nº ONA-07-${(rlHash(RULETA_SEMILLA) % 9000) + 1000}`;
+    rlVale.hidden = false;
+    rlTemporizadores.push(setTimeout(() => {
+        rlVale.scrollIntoView({ behavior: rlReducir ? "auto" : "smooth", block: "center" });
+    }, 250));
+}
+
+function rlPrepararEstado() {
+    rlLimpiarTemporizadores();
+    rlGirando = false;
+    rlVale.hidden = true;
+    rlMarcarGanadora(-1);
+
+    const tirada = rlLeerTirada();
+    if (tirada) {
+        const n = RULETA_OPCIONES.length;
+        const i = rlIndiceResultado();
+        rlPonerRotacion(360 - (i + 0.5) * (360 / n));
+        rlMarcarGanadora(i);
+        rlBoton.disabled = true;
+        rlBoton.textContent = "LISTO";
+        rlAviso.textContent = "Ya has girado la ruleta. Este es tu vale.";
+        rlMostrarVale(i, tirada);
+    } else {
+        rlPonerRotacion(0);
+        rlBoton.disabled = false;
+        rlBoton.textContent = "GIRAR";
+        rlAviso.textContent = "Solo hay una tirada. Pulsa GIRAR cuando estés lista.";
+    }
+}
+
+function rlGirar() {
+    if (rlGirando || rlLeerTirada()) return;
+    rlGirando = true;
+
+    // Se guarda ANTES de girar: si cierra la web a mitad, la tirada ya ha contado.
+    const tirada = rlGuardarTirada();
+    const n = RULETA_OPCIONES.length;
+    const seg = 360 / n;
+    const i = rlIndiceResultado();
+    const desvio = (Math.random() - 0.5) * seg * 0.55;
+    const destino = 360 * 6 + 360 - ((i + 0.5) * seg + desvio);
+
+    rlBoton.disabled = true;
+    rlAviso.textContent = "Girando… ¡mucha suerte!";
+    rlRueda.style.transform = `rotate(${destino}deg)`;
+
+    rlTemporizadores.push(setTimeout(() => {
+        rlGirando = false;
+        rlMarcarGanadora(i);
+        rlBoton.textContent = "LISTO";
+        rlAviso.textContent = "¡Tu cita está decidida!";
+        rlMostrarVale(i, tirada);
+    }, rlReducir ? 500 : 6500));
+}
+
+function abrirExperienciaRuleta() {
+    if (!experienciaRuleta) return;
+    const ventana = document.getElementById("ventana");
+    if (ventana) ventana.classList.remove("activa");
+    experienciaRuleta.classList.add("activa");
+    experienciaRuleta.setAttribute("aria-hidden", "false");
+    document.body.classList.add("ruleta-abierto");
+    experienciaRuleta.scrollTop = 0;
+    rlConstruirRueda();
+    rlPrepararEstado();
+}
+
+function cerrarExperienciaRuleta() {
+    if (!experienciaRuleta) return;
+    rlLimpiarTemporizadores();
+    rlGirando = false;
+    experienciaRuleta.classList.remove("activa");
+    experienciaRuleta.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("ruleta-abierto");
+}
+
+[
+    ["rlSalir", cerrarExperienciaRuleta],
+    ["rlTerminar", cerrarExperienciaRuleta],
+    ["rlGirar", rlGirar]
+].forEach(([id, accion]) => {
+    const boton = document.getElementById(id);
+    if (boton) boton.addEventListener("click", accion);
+});
+
+document.addEventListener("keydown", (evento) => {
+    if (!experienciaRuleta || !experienciaRuleta.classList.contains("activa")) return;
+    if (evento.key === "Escape") cerrarExperienciaRuleta();
+});
+
+
+// ============================================
+// 19. EXPERIENCIA ESPECIAL: UNA ROSA PARA TI (DÍA 12)
+// ============================================
+// La rosa se dibuja aquí mismo (SVG) y florece al tocarla. Al abrirse aparece el vale por unas flores.
+// El texto del vale está en index.html (sección "experienciaRosa").
+
+const CLAVE_ROSA = "ona_rosa_dia12_v1";
+const experienciaRosa = document.getElementById("experienciaRosa");
+const rsEscena = document.getElementById("rsEscena");
+const rsTexto = document.getElementById("rsTexto");
+const rsPista = document.getElementById("rsPista");
+const rsVale = document.getElementById("rsVale");
+let rsTemporizadores = [];
+
+function rsConstruirRosa() {
+    const svg = document.getElementById("rsRosa");
+    if (!svg || svg.dataset.listo) return;
+    svg.dataset.listo = "1";
+
+    const capas = [
+        { n: 6, off: 0,  c: 0.52, o: 1.00, g: "rsG1", d: 0.00 },
+        { n: 5, off: 36, c: 0.46, o: 0.80, g: "rsG2", d: 0.12 },
+        { n: 4, off: 18, c: 0.40, o: 0.60, g: "rsG3", d: 0.24 },
+        { n: 3, off: 60, c: 0.34, o: 0.40, g: "rsG4", d: 0.36 }
+    ];
+
+    let petalos = "";
+    capas.forEach((capa) => {
+        for (let i = 0; i < capa.n; i++) {
+            let a = capa.off + i * (360 / capa.n);
+            if (a > 180) a -= 360;
+            petalos += `<g transform="translate(150 150)"><g class="rs-ang" style="--a:${a.toFixed(1)};--d:${capa.d}s">` +
+                       `<g class="rs-p" style="--c:${capa.c};--o:${capa.o};--d:${capa.d}s">` +
+                       `<use href="#rsPetalo" fill="url(#${capa.g})" stroke="rgba(50,0,14,.35)" stroke-width="1"/></g></g></g>`;
+        }
+    });
+
+    const caida = [
+        { x: 120, dx: -40, t: 1.0, dur: 5.2 },
+        { x: 175, dx: 36,  t: 2.2, dur: 5.8 },
+        { x: 95,  dx: 24,  t: 3.4, dur: 6.2 },
+        { x: 200, dx: -30, t: 4.4, dur: 5.5 },
+        { x: 150, dx: 50,  t: 5.4, dur: 6.0 }
+    ].map((p) => `<g class="rs-caida" style="--x:${p.x};--dx:${p.dx};--t:${p.t}s;--dur:${p.dur}s">` +
+                 `<use href="#rsPetalo" fill="url(#rsG3)" transform="scale(.17)"/></g>`).join("");
+
+    const brillos = [
+        [58, 92, 0.2], [246, 84, 0.9], [34, 176, 1.5], [266, 166, 0.5],
+        [96, 36, 1.2], [206, 30, 1.9], [150, 12, 0.7]
+    ].map(([x, y, t]) => `<g transform="translate(${x} ${y})"><path class="rs-brillo" style="--t:${t}s" ` +
+                         `d="M0 -9 L2.2 -2.2 L9 0 L2.2 2.2 L0 9 L-2.2 2.2 L-9 0 L-2.2 -2.2Z" fill="#f3dfae"/></g>`).join("");
+
+    svg.innerHTML =
+        '<defs>' +
+            '<path id="rsPetalo" d="M0 0 C -34 -14, -46 -62, -8 -94 C -2 -97, 2 -97, 8 -94 C 46 -62, 34 -14, 0 0 Z"/>' +
+            '<radialGradient id="rsG1" cx=".5" cy="1" r="1"><stop offset="0" stop-color="#5c0a1f"/><stop offset="1" stop-color="#9a1536"/></radialGradient>' +
+            '<radialGradient id="rsG2" cx=".5" cy="1" r="1"><stop offset="0" stop-color="#7a1030"/><stop offset="1" stop-color="#c21f47"/></radialGradient>' +
+            '<radialGradient id="rsG3" cx=".5" cy="1" r="1"><stop offset="0" stop-color="#a3163a"/><stop offset="1" stop-color="#dc3a5f"/></radialGradient>' +
+            '<radialGradient id="rsG4" cx=".5" cy="1" r="1"><stop offset="0" stop-color="#c92148"/><stop offset="1" stop-color="#f06a88"/></radialGradient>' +
+            '<linearGradient id="rsGH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f5a33"/><stop offset="1" stop-color="#4b9a5a"/></linearGradient>' +
+            '<radialGradient id="rsGlow"><stop offset="0" stop-color="#e3c58f" stop-opacity=".55"/><stop offset="1" stop-color="#e3c58f" stop-opacity="0"/></radialGradient>' +
+        '</defs>' +
+        '<circle class="rs-resplandor" cx="150" cy="150" r="140" fill="url(#rsGlow)"/>' +
+        '<path class="rs-tallo" d="M150 410 C 158 330, 144 250, 150 152" fill="none" stroke="#2f6b3a" stroke-width="7" stroke-linecap="round"/>' +
+        '<g transform="translate(152 322) rotate(-8)"><g class="rs-hoja" style="--t:1.0s"><path d="M0 0 C 30 -34, 78 -40, 108 -20 C 78 6, 34 16, 0 0 Z" fill="url(#rsGH)"/><path d="M6 0 C 38 -12, 70 -18, 100 -19" stroke="rgba(255,255,255,.28)" fill="none"/></g></g>' +
+        '<g transform="translate(148 268) scale(-1 1) rotate(-12)"><g class="rs-hoja" style="--t:1.25s"><path d="M0 0 C 30 -34, 78 -40, 108 -20 C 78 6, 34 16, 0 0 Z" fill="url(#rsGH)"/><path d="M6 0 C 38 -12, 70 -18, 100 -19" stroke="rgba(255,255,255,.28)" fill="none"/></g></g>' +
+        '<g class="rs-cabeza">' +
+            '<path d="M150 146 C 126 140, 118 160, 126 176 C 138 168, 146 170, 150 184 C 154 170, 162 168, 174 176 C 182 160, 174 140, 150 146Z" fill="#2f6b3a"/>' +
+            petalos +
+            '<g class="rs-centro"><circle cx="150" cy="150" r="9" fill="#7a0f2b"/><path d="M141 150 q9 -13 18 0 q-9 9 -18 0" fill="none" stroke="rgba(255,190,205,.55)" stroke-width="1.4"/></g>' +
+        '</g>' +
+        caida + brillos;
+}
+
+function rsLimpiarTemporizadores() {
+    rsTemporizadores.forEach(clearTimeout);
+    rsTemporizadores = [];
+}
+
+function rsFechaEmision() {
+    let iso = null;
+    try { iso = localStorage.getItem(CLAVE_ROSA); } catch (error) { /* sin almacenamiento */ }
+    if (!iso) {
+        iso = new Date().toISOString();
+        try { localStorage.setItem(CLAVE_ROSA, iso); } catch (error) { /* sin almacenamiento */ }
+    }
+    return new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
+}
+
+function rsFlorecer() {
+    if (!rsEscena || rsEscena.classList.contains("florecida")) return;
+    rsEscena.classList.add("florecida");
+    if (rsPista) rsPista.classList.add("oculta");
+    if (rsTexto) rsTexto.textContent = "Mira cómo se abre… y detrás de cada pétalo hay algo para ti.";
+
+    rsTemporizadores.push(setTimeout(() => {
+        const fecha = document.getElementById("rsValeFecha");
+        if (fecha) fecha.textContent = `Emitido el ${rsFechaEmision()}`;
+        if (rsTexto) rsTexto.textContent = "Esta rosa es tuya, y trae un vale muy especial.";
+        if (rsVale) {
+            rsVale.hidden = false;
+            rsVale.scrollIntoView({ behavior: rlReducir ? "auto" : "smooth", block: "center" });
+        }
+    }, rlReducir ? 300 : 2800));
+}
+
+function abrirExperienciaRosa() {
+    if (!experienciaRosa) return;
+    const ventana = document.getElementById("ventana");
+    if (ventana) ventana.classList.remove("activa");
+    rsLimpiarTemporizadores();
+    rsConstruirRosa();
+    rsEscena.classList.remove("florecida");
+    if (rsPista) rsPista.classList.remove("oculta");
+    if (rsVale) rsVale.hidden = true;
+    if (rsTexto) rsTexto.textContent = "Esta rosa todavía no ha abierto. Tócala y mira qué esconde.";
+    experienciaRosa.classList.add("activa");
+    experienciaRosa.setAttribute("aria-hidden", "false");
+    document.body.classList.add("rosa-abierto");
+    experienciaRosa.scrollTop = 0;
+}
+
+function cerrarExperienciaRosa() {
+    if (!experienciaRosa) return;
+    rsLimpiarTemporizadores();
+    experienciaRosa.classList.remove("activa");
+    experienciaRosa.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("rosa-abierto");
+}
+
+[
+    ["rsSalir", cerrarExperienciaRosa],
+    ["rsTerminar", cerrarExperienciaRosa],
+    ["rsEscena", rsFlorecer]
+].forEach(([id, accion]) => {
+    const boton = document.getElementById(id);
+    if (boton) boton.addEventListener("click", accion);
+});
+
+document.addEventListener("keydown", (evento) => {
+    if (!experienciaRosa || !experienciaRosa.classList.contains("activa")) return;
+    if (evento.key === "Escape") cerrarExperienciaRosa();
 });

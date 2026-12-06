@@ -463,6 +463,81 @@
         </div>
     </section>
 
+        <!-- EXPERIENCIA ESPECIAL: RULETA DE CITAS, DÍA 7 -->
+    <section class="experiencia-ruleta" id="experienciaRuleta" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="rlTitulo">
+        <div class="rl-topbar">
+            <span class="rl-marca">UN VALE PARA TI</span>
+            <span class="rl-fecha">DÍA 7 · LA RULETA DE LAS CITAS</span>
+            <button class="rl-salir" id="rlSalir" type="button" aria-label="Volver al calendario">×</button>
+        </div>
+
+        <div class="rl-contenido">
+            <span class="rl-eyebrow">DÍA 7 · UNA SOLA OPORTUNIDAD</span>
+            <h1 id="rlTitulo">La ruleta<br><em>de las citas.</em></h1>
+            <p class="rl-texto">Gírala y lo que salga será tu próxima cita conmigo. Solo hay una tirada, así que piénsalo bien antes de pulsar.</p>
+
+            <div class="rl-rueda-zona">
+                <div class="rl-puntero" aria-hidden="true"></div>
+                <svg class="rl-rueda" id="rlRueda" viewBox="0 0 400 400" aria-hidden="true"></svg>
+                <button class="rl-centro" id="rlGirar" type="button">GIRAR</button>
+            </div>
+
+            <p class="rl-aviso" id="rlAviso" aria-live="polite"></p>
+
+            <div id="rlVale" hidden>
+                <div class="vl-ticket">
+                    <span class="vl-etiqueta">VALE POR UNA CITA</span>
+                    <span class="vl-emoji" id="rlValeEmoji"></span>
+                    <h2 class="vl-titulo" id="rlValeTitulo"></h2>
+                    <p class="vl-detalle" id="rlValeDetalle"></p>
+                    <div class="vl-linea"></div>
+                    <div class="vl-pie"><span id="rlValeFecha"></span><span id="rlValeCodigo"></span></div>
+                </div>
+                <p class="vl-nota">Canjeable una sola vez. Tú eliges el día y yo me encargo del resto.</p>
+            </div>
+
+            <div class="rl-acciones">
+                <button id="rlTerminar" class="rl-boton-principal" type="button">VOLVER A NUESTRO CALENDARIO <span>→</span></button>
+            </div>
+        </div>
+    </section>
+
+        <!-- EXPERIENCIA ESPECIAL: UNA ROSA PARA TI, DÍA 12 -->
+    <section class="experiencia-rosa" id="experienciaRosa" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="rsTitulo">
+        <div class="rs-topbar">
+            <span class="rs-marca">UN DETALLE PARA TI</span>
+            <span class="rs-fecha">DÍA 12 · UNA ROSA PARA ONA</span>
+            <button class="rs-salir" id="rsSalir" type="button" aria-label="Volver al calendario">×</button>
+        </div>
+
+        <div class="rs-contenido">
+            <span class="rs-eyebrow">DÍA 12 · UN DETALLE PARA TI</span>
+            <h1 id="rsTitulo">Una rosa<br><em>para Ona.</em></h1>
+            <p class="rs-texto" id="rsTexto">Esta rosa todavía no ha abierto. Tócala y mira qué esconde.</p>
+
+            <button class="rs-escena" id="rsEscena" type="button" aria-label="Tocar la rosa para que florezca">
+                <svg id="rsRosa" viewBox="0 0 300 420" role="img" aria-label="Una rosa roja"></svg>
+            </button>
+            <span class="rs-pista" id="rsPista">TOCA LA ROSA</span>
+
+            <div id="rsVale" hidden>
+                <div class="vl-ticket">
+                    <span class="vl-etiqueta">VALE POR UNAS FLORES</span>
+                    <span class="vl-emoji">💐</span>
+                    <h2 class="vl-titulo">Un ramo para ti</h2>
+                    <p class="vl-detalle">Te lo entregaré en persona en los próximos días. Esta rosa es solo el principio.</p>
+                    <div class="vl-linea"></div>
+                    <div class="vl-pie"><span id="rsValeFecha"></span><span>ENTREGA: PRÓXIMOS DÍAS</span></div>
+                </div>
+                <p class="vl-nota">Canjeable una sola vez. Cuando lo tengas en las manos, me lo enseñas. 🌹</p>
+            </div>
+
+            <div class="rs-acciones">
+                <button id="rsTerminar" class="rs-boton-principal" type="button">VOLVER A NUESTRO CALENDARIO <span>→</span></button>
+            </div>
+        </div>
+    </section>
+
     <script src="script.js"></script>
 
 </body>

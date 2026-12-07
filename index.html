@@ -538,6 +538,60 @@
         </div>
     </section>
 
+        <!-- EXPERIENCIA ESPECIAL: CUESTIONARIO DE NUESTRA HISTORIA, DÍA 8 -->
+    <section class="experiencia-quiz" id="experienciaQuiz" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="qzTitulo">
+        <div class="qz-topbar">
+            <span class="qz-marca">UN CUESTIONARIO PARA TI</span>
+            <span class="qz-fecha">DÍA 8 · NUESTRA HISTORIA</span>
+            <button class="qz-salir" id="qzSalir" type="button" aria-label="Volver al calendario">×</button>
+        </div>
+
+        <div class="qz-contenido">
+
+            <!-- Portada -->
+            <div id="qzIntro">
+                <span class="qz-eyebrow">DÍA 8 · UNA SOLA OPORTUNIDAD</span>
+                <h1 id="qzTitulo">¿Cuánto recuerdas<br><em>de nuestra historia?</em></h1>
+                <p class="qz-texto">Diez preguntas sobre nosotros. Solo puedes hacerlo una vez y no se puede cambiar una respuesta. Al final verás tu puntuación.</p>
+                <div class="qz-acciones">
+                    <button id="qzEmpezar" class="qz-boton-principal" type="button">EMPEZAR <span>→</span></button>
+                </div>
+            </div>
+
+            <!-- Preguntas -->
+            <div id="qzJuego" hidden>
+                <div class="qz-progreso"><span id="qzBarra"></span></div>
+                <span class="qz-contador" id="qzContador"></span>
+                <h2 class="qz-pregunta" id="qzPregunta"></h2>
+                <div class="qz-opciones" id="qzOpciones"></div>
+                <p class="qz-feedback" id="qzFeedback" aria-live="polite" hidden></p>
+                <div class="qz-acciones">
+                    <button id="qzSiguiente" class="qz-boton-principal" type="button" hidden>SIGUIENTE <span>→</span></button>
+                </div>
+            </div>
+
+            <!-- Resultado -->
+            <div id="qzResultado" hidden>
+                <span class="qz-eyebrow">TU RESULTADO</span>
+                <div class="qz-aro">
+                    <svg viewBox="0 0 140 140" aria-hidden="true">
+                        <circle cx="70" cy="70" r="60" class="qz-aro-fondo"/>
+                        <circle cx="70" cy="70" r="60" class="qz-aro-valor" id="qzAro"/>
+                    </svg>
+                    <div class="qz-aro-texto"><strong id="qzPuntos">0</strong><span>de 10</span></div>
+                </div>
+                <h2 class="qz-resultado-titulo" id="qzResTitulo"></h2>
+                <p class="qz-texto" id="qzResMensaje"></p>
+                <div class="qz-puntitos" id="qzPuntitos" aria-hidden="true"></div>
+                <div class="qz-fallos" id="qzFallos" hidden></div>
+                <div class="qz-acciones">
+                    <button id="qzTerminar" class="qz-boton-principal" type="button">VOLVER A NUESTRO CALENDARIO <span>→</span></button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
     <script src="script.js"></script>
 
 </body>

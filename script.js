@@ -44,9 +44,9 @@ const regalos = [
         texto: "Hoy el destino decide tu próxima cita."
     },
     {
-        emoji: "📷",
-        titulo: "Nuestra historia",
-        texto: "Cada día que pasa construimos un recuerdo más que me encanta guardar."
+        emoji: "💭",
+        titulo: "¿Cuánto recuerdas?",
+        texto: "Hoy toca poner a prueba tu memoria."
     },
     {
         emoji: "💆",
@@ -425,6 +425,11 @@ function abrirRegalo(indice, casilla) {
 
         if (indice === 11) {
             abrirExperienciaRosa();
+            return;
+        }
+
+        if (indice === 7) {
+            abrirExperienciaQuiz();
             return;
         }
 
@@ -2184,4 +2189,282 @@ function cerrarExperienciaRosa() {
 document.addEventListener("keydown", (evento) => {
     if (!experienciaRosa || !experienciaRosa.classList.contains("activa")) return;
     if (evento.key === "Escape") cerrarExperienciaRosa();
+});
+
+
+// ============================================
+// 20. EXPERIENCIA ESPECIAL: CUESTIONARIO DE NUESTRA HISTORIA (DÍA 8)
+// ============================================
+// SOLO SE PUEDE HACER UNA VEZ. Cada respuesta se guarda en el momento de elegirla y no se puede cambiar.
+// Si cierra la web a mitad, al volver continúa en la pregunta que le tocaba. Al terminar, siempre ve su puntuación.
+// - Editar preguntas: array QUIZ_PREGUNTAS (p = pregunta, o = opciones, c = posición de la correcta: 0=A, 1=B, 2=C, 3=D).
+// - Volver a hacerlo en TU navegador (para probar): F12 → consola → localStorage.removeItem("ona_quiz_dia8_v1")
+
+const CLAVE_QUIZ = "ona_quiz_dia8_v1";
+
+const QUIZ_PREGUNTAS = [
+    { p: "¿Qué día nos dimos nuestro primer beso?",
+      o: ["6 de diciembre.", "1 de febrero.", "12 de marzo.", "1 de marzo."], c: 1 },
+    { p: "¿Qué día empezamos oficialmente nuestra relación?",
+      o: ["1 de febrero.", "14 de febrero.", "12 de marzo.", "12 de abril."], c: 2 },
+    { p: "¿A qué restaurante fuimos a cenar en nuestra primera cita juntos?",
+      o: ["Dragon Sushi.", "La Tagliatella.", "Can Torrat.", "L'Artista."], c: 1 },
+    { p: "¿Cuál fue el destino de nuestro primer viaje juntos?",
+      o: ["París.", "Málaga.", "Menorca.", "Madrid."], c: 2 },
+    { p: "¿En qué gimnasio coincidíamos principalmente antes de que nuestra historia avanzara?",
+      o: ["VivaGym.", "Basic-Fit.", "Synergym.", "Megasport."], c: 2 },
+    { p: "¿Qué fui a enseñarte a tu casa, convirtiéndome por un rato en tu profesor particular?",
+      o: ["Word.", "PowerPoint.", "Excel.", "Photoshop."], c: 2 },
+    { p: "¿Qué nos regalamos por nuestro primer mes de novios?",
+      o: ["Ella me regaló una pulsera y yo un collar.",
+          "Ella me regaló unos pendientes y yo un oso de peluche.",
+          "Una caja de bombones y una carta.",
+          "Ella me regaló un reloj y yo una rosa."], c: 1 },
+    { p: "¿Qué anécdota de París creo que fue una de las más graciosas para mí?",
+      o: ["Los vendedores ambulantes diciendo «ONE EURO».", "Robar la botella.", "La calor que hacía.", "No entender absolutamente nada de francés."], c: 1 },
+    { p: "¿En qué lugar te hiciste las uñas fuera de Mallorca estando juntos?",
+      o: ["Nerja.", "Málaga.", "Menorca.", "París."], c: 0 },
+    { p: "¿Cuánto te amo?",
+      o: ["Muchísimo.", "Más que a nada.", "Una barbaridad.", "Infinito."], c: 3 }
+];
+
+const experienciaQuiz = document.getElementById("experienciaQuiz");
+const qzVistas = {
+    intro: document.getElementById("qzIntro"),
+    juego: document.getElementById("qzJuego"),
+    resultado: document.getElementById("qzResultado")
+};
+const qzReducir = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+let qzRespuestas = [];
+let qzBloqueado = false;
+let qzTemporizadores = [];
+
+function qzLeer() {
+    try {
+        const datos = JSON.parse(localStorage.getItem(CLAVE_QUIZ));
+        return datos && Array.isArray(datos.respuestas) ? datos.respuestas : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function qzGuardar() {
+    try {
+        localStorage.setItem(CLAVE_QUIZ, JSON.stringify({ respuestas: qzRespuestas }));
+    } catch (error) {
+        console.warn("No se pudo guardar el progreso.", error);
+    }
+}
+
+function qzLimpiarTemporizadores() {
+    qzTemporizadores.forEach((id) => { clearTimeout(id); clearInterval(id); });
+    qzTemporizadores = [];
+}
+
+function qzMostrar(vista) {
+    Object.keys(qzVistas).forEach((nombre) => { qzVistas[nombre].hidden = nombre !== vista; });
+    experienciaQuiz.scrollTop = 0;
+}
+
+function qzPuntuacion() {
+    return QUIZ_PREGUNTAS.reduce((total, pregunta, i) => total + (qzRespuestas[i] === pregunta.c ? 1 : 0), 0);
+}
+
+function qzPintarPregunta() {
+    const n = qzRespuestas.length;
+    const pregunta = QUIZ_PREGUNTAS[n];
+    const total = QUIZ_PREGUNTAS.length;
+    const letras = ["A", "B", "C", "D"];
+
+    qzBloqueado = false;
+    document.getElementById("qzContador").textContent = `PREGUNTA ${n + 1} DE ${total}`;
+    document.getElementById("qzBarra").style.width = `${(n / total) * 100}%`;
+    document.getElementById("qzPregunta").textContent = pregunta.p;
+
+    const contenedor = document.getElementById("qzOpciones");
+    contenedor.classList.remove("respondida");
+    contenedor.innerHTML = "";
+    pregunta.o.forEach((texto, i) => {
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.className = "qz-opcion";
+        boton.dataset.i = i;
+        const letra = document.createElement("span");
+        letra.className = "qz-letra";
+        letra.textContent = letras[i];
+        const cuerpo = document.createElement("span");
+        cuerpo.textContent = texto;
+        boton.append(letra, cuerpo);
+        boton.addEventListener("click", () => qzResponder(i));
+        contenedor.appendChild(boton);
+    });
+
+    document.getElementById("qzFeedback").hidden = true;
+    document.getElementById("qzSiguiente").hidden = true;
+
+    const juego = qzVistas.juego;
+    juego.classList.remove("qz-cambia");
+    void juego.offsetWidth;
+    juego.classList.add("qz-cambia");
+}
+
+function qzResponder(elegida) {
+    if (qzBloqueado) return;
+    const n = qzRespuestas.length;
+    if (n >= QUIZ_PREGUNTAS.length) return;
+    qzBloqueado = true;
+
+    const pregunta = QUIZ_PREGUNTAS[n];
+    const acierto = elegida === pregunta.c;
+
+    // Se guarda al instante: esa respuesta ya no se puede cambiar ni repetir.
+    qzRespuestas.push(elegida);
+    qzGuardar();
+
+    const contenedor = document.getElementById("qzOpciones");
+    contenedor.classList.add("respondida");
+    contenedor.querySelectorAll(".qz-opcion").forEach((boton) => {
+        const i = Number(boton.dataset.i);
+        if (i === pregunta.c) boton.classList.add("correcta");
+        else if (i === elegida) boton.classList.add("incorrecta");
+        else boton.classList.add("apagada");
+    });
+
+    const esUltima = qzRespuestas.length >= QUIZ_PREGUNTAS.length;
+    const feedback = document.getElementById("qzFeedback");
+    if (acierto) {
+        feedback.textContent = "¡Correcto! Sabía que te acordarías. 💗";
+    } else if (esUltima) {
+        feedback.textContent = "Todas valen, pero la correcta es Infinito. 💗";
+    } else {
+        feedback.textContent = `Ay… era: ${pregunta.o[pregunta.c]}`;
+    }
+    feedback.hidden = false;
+
+    document.getElementById("qzBarra").style.width = `${(qzRespuestas.length / QUIZ_PREGUNTAS.length) * 100}%`;
+
+    const siguiente = document.getElementById("qzSiguiente");
+    siguiente.innerHTML = esUltima ? "VER MI PUNTUACIÓN <span>→</span>" : "SIGUIENTE <span>→</span>";
+    siguiente.hidden = false;
+}
+
+function qzSiguiente() {
+    if (qzRespuestas.length >= QUIZ_PREGUNTAS.length) {
+        qzMostrarResultado();
+    } else {
+        qzPintarPregunta();
+    }
+}
+
+function qzMensaje(puntos) {
+    if (puntos === 10) return ["¡Matrícula de honor!", "Te acuerdas de absolutamente todo, y eso me hace muy feliz. Esta historia es de las dos."];
+    if (puntos >= 8) return ["¡Casi perfecta!", "Muy poquito se te escapa. Se nota que guardas cada momento tan bien como yo."];
+    if (puntos >= 6) return ["¡Muy bien!", "Se te han escapado algunos recuerdos… habrá que repasarlos juntos con calma."];
+    if (puntos >= 4) return ["Aprobado… raspado", "Toca repasar nuestra historia. Prometo ayudarte con las pistas."];
+    return ["Mmm… esto pide una tarde entera", "Habrá que sentarse a recordar juntos todo lo que hemos vivido. Me encantará contártelo."];
+}
+
+function qzMostrarResultado() {
+    qzMostrar("resultado");
+    const total = QUIZ_PREGUNTAS.length;
+    const puntos = qzPuntuacion();
+    const [titulo, mensaje] = qzMensaje(puntos);
+
+    document.getElementById("qzResTitulo").textContent = titulo;
+    document.getElementById("qzResMensaje").textContent = mensaje;
+
+    const puntitos = document.getElementById("qzPuntitos");
+    puntitos.innerHTML = "";
+    QUIZ_PREGUNTAS.forEach((pregunta, i) => {
+        const punto = document.createElement("i");
+        if (qzRespuestas[i] !== pregunta.c) punto.className = "fallo";
+        puntitos.appendChild(punto);
+    });
+
+    const fallos = document.getElementById("qzFallos");
+    fallos.innerHTML = "";
+    const errores = QUIZ_PREGUNTAS.map((pregunta, i) => ({ pregunta, i })).filter(({ pregunta, i }) => qzRespuestas[i] !== pregunta.c);
+    if (errores.length) {
+        const cabecera = document.createElement("h3");
+        cabecera.textContent = "LO QUE SE TE ESCAPÓ";
+        fallos.appendChild(cabecera);
+        errores.forEach(({ pregunta, i }) => {
+            const linea = document.createElement("p");
+            const negrita = document.createElement("b");
+            negrita.textContent = `${i + 1}. `;
+            linea.append(negrita, document.createTextNode(`${pregunta.p} `));
+            const respuesta = document.createElement("b");
+            respuesta.textContent = pregunta.o[pregunta.c];
+            linea.appendChild(respuesta);
+            fallos.appendChild(linea);
+        });
+        fallos.hidden = false;
+    } else {
+        fallos.hidden = true;
+    }
+
+    // Animación del aro y del número
+    const aro = document.getElementById("qzAro");
+    const numero = document.getElementById("qzPuntos");
+    const largo = 377;
+    aro.style.strokeDashoffset = String(largo);
+    numero.textContent = qzReducir ? String(puntos) : "0";
+    qzTemporizadores.push(setTimeout(() => {
+        aro.style.strokeDashoffset = String(largo - (largo * puntos) / total);
+    }, 150));
+    if (!qzReducir && puntos > 0) {
+        let actual = 0;
+        const reloj = setInterval(() => {
+            actual += 1;
+            numero.textContent = String(actual);
+            if (actual >= puntos) clearInterval(reloj);
+        }, 1800 / puntos);
+        qzTemporizadores.push(reloj);
+    }
+}
+
+function abrirExperienciaQuiz() {
+    if (!experienciaQuiz) return;
+    const ventana = document.getElementById("ventana");
+    if (ventana) ventana.classList.remove("activa");
+    qzLimpiarTemporizadores();
+
+    const guardadas = qzLeer();
+    if (guardadas.length >= qzRespuestas.length) qzRespuestas = guardadas;
+
+    experienciaQuiz.classList.add("activa");
+    experienciaQuiz.setAttribute("aria-hidden", "false");
+    document.body.classList.add("quiz-abierto");
+
+    if (qzRespuestas.length >= QUIZ_PREGUNTAS.length) {
+        qzMostrarResultado();
+    } else if (qzRespuestas.length > 0) {
+        qzMostrar("juego");
+        qzPintarPregunta();
+    } else {
+        qzMostrar("intro");
+    }
+}
+
+function cerrarExperienciaQuiz() {
+    if (!experienciaQuiz) return;
+    qzLimpiarTemporizadores();
+    experienciaQuiz.classList.remove("activa");
+    experienciaQuiz.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("quiz-abierto");
+}
+
+[
+    ["qzSalir", cerrarExperienciaQuiz],
+    ["qzTerminar", cerrarExperienciaQuiz],
+    ["qzEmpezar", () => { qzMostrar("juego"); qzPintarPregunta(); }],
+    ["qzSiguiente", qzSiguiente]
+].forEach(([id, accion]) => {
+    const boton = document.getElementById(id);
+    if (boton) boton.addEventListener("click", accion);
+});
+
+document.addEventListener("keydown", (evento) => {
+    if (!experienciaQuiz || !experienciaQuiz.classList.contains("activa")) return;
+    if (evento.key === "Escape") cerrarExperienciaQuiz();
 });

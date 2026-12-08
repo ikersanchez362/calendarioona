@@ -3322,3 +3322,57 @@ body.quiz-abierto { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
     .experiencia-quiz *, .experiencia-quiz *::before, .experiencia-quiz *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* =====================================================
+   DÍA 9 · VALE DE MASAJE Y COSQUIS (NOCHES ALEATORIAS)
+   ===================================================== */
+.experiencia-masaje { position: fixed; inset: 0; z-index: 5000; display: none; overflow-y: auto; overflow-x: hidden; background: #071b15; color: #f8eed9; font-family: 'Montserrat', sans-serif; isolation: isolate; }
+.experiencia-masaje::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 50% 0%, rgba(213,173,98,.16), transparent 60%), radial-gradient(ellipse at 85% 90%, rgba(30,90,66,.5), transparent 55%); }
+.experiencia-masaje.activa { display: block; animation: memEntrada .6s ease both; }
+body.masaje-abierto { overflow: hidden; }
+
+.ms-topbar { position: sticky; top: 0; z-index: 5; height: 72px; padding: 0 5vw; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(236,219,187,.16); background: linear-gradient(180deg, rgba(7,27,21,.95), rgba(7,27,21,.7)); backdrop-filter: blur(6px); }
+.ms-marca, .ms-fecha { color: #ecdbbb; font-size: 9px; letter-spacing: 2.4px; font-weight: 500; }
+.ms-salir { width: 42px; height: 42px; border: 1px solid rgba(236,219,187,.45); border-radius: 50%; color: #f8eed9; background: rgba(7,27,21,.4); font-size: 27px; line-height: 1; cursor: pointer; transition: .25s; }
+.ms-salir:hover { background: #e3c58f; color: #071b15; transform: rotate(90deg); }
+.ms-contenido { width: min(620px, 100%); margin: 0 auto; padding: 34px 20px 60px; text-align: center; }
+.ms-eyebrow { display: block; margin-bottom: 18px; color: #e3c58f; font-size: 10px; letter-spacing: 3.2px; font-weight: 500; line-height: 1.7; }
+.ms-contenido h1 { margin: 0; color: #fff6e4; font-family: 'Cormorant Garamond', serif; font-size: clamp(40px, 8vw, 64px); line-height: .98; font-weight: 400; letter-spacing: -1.5px; }
+.ms-contenido h1 em { color: #e3c58f; font-weight: 400; }
+.ms-texto { max-width: 440px; margin: 18px auto 0; color: rgba(248,238,217,.85); font-family: 'Cormorant Garamond', serif; font-size: clamp(19px, 2.4vw, 23px); line-height: 1.45; }
+.ms-acciones { display: flex; justify-content: center; margin-top: 30px; }
+.ms-boton-principal { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 24px; border: 1px solid #e3c58f; background: linear-gradient(120deg, #ecd6a6, #c9a463); color: #071b15; font-family: 'Montserrat', sans-serif; font-size: 9px; letter-spacing: 1.8px; font-weight: 600; cursor: pointer; transition: transform .25s, box-shadow .25s; }
+.ms-boton-principal span { margin-left: 16px; font-size: 15px; }
+.ms-boton-principal:hover { transform: translateY(-3px); box-shadow: 0 12px 35px rgba(227,197,143,.22); }
+.ms-boton-principal:disabled { cursor: default; opacity: .6; transform: none; box-shadow: none; }
+
+.ms-dado { display: grid; place-items: center; width: 150px; height: 150px; margin: 34px auto 0; border: 2px solid #e3c58f; border-radius: 30px; background: radial-gradient(circle at 35% 25%, #174536, #0a2219 75%); box-shadow: 0 20px 50px rgba(0,0,0,.5), 0 0 0 7px rgba(227,197,143,.12); }
+.ms-dado span { color: #fff6e4; font-family: 'Cormorant Garamond', serif; font-size: 96px; line-height: 1; font-weight: 500; }
+.ms-dado.girando span { animation: msTemblor .14s linear infinite; }
+.ms-dado.final { animation: msFinal 1.2s ease both; }
+@keyframes msTemblor { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
+@keyframes msFinal { 0% { transform: scale(1); } 35% { transform: scale(1.12); box-shadow: 0 0 60px rgba(227,197,143,.55), 0 0 0 7px rgba(227,197,143,.3); } 100% { transform: scale(1); box-shadow: 0 20px 50px rgba(0,0,0,.5), 0 0 0 7px rgba(227,197,143,.2); } }
+.ms-etiqueta { display: block; margin-top: 16px; color: #e3c58f; font-size: 10px; letter-spacing: 3.2px; font-weight: 500; }
+.ms-lunas { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; min-height: 40px; margin-top: 12px; font-size: 30px; line-height: 1; }
+.ms-luna { opacity: 0; animation: msLuna .6s cubic-bezier(.2,.9,.3,1.3) both; }
+@keyframes msLuna { from { opacity: 0; transform: translateY(14px) scale(.4); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 640px) {
+    .ms-topbar { height: 62px; padding: 0 18px; }
+    .ms-marca { display: none; }
+    .ms-fecha { margin-right: auto; }
+    .ms-contenido { padding: 24px 14px 48px; }
+    .ms-boton-principal { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .experiencia-masaje *, .experiencia-masaje *::before, .experiencia-masaje *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Los elementos con el atributo hidden deben ocultarse siempre (aunque su clase tenga display) */
+.experiencia-ruleta [hidden], .experiencia-rosa [hidden], .experiencia-quiz [hidden], .experiencia-masaje [hidden] { display: none !important; }
+
+/* Número de noches destacado en el vale del día 9 */
+.vl-noches { display: inline-flex; align-items: center; gap: 12px; margin: 14px auto 0; padding: 4px 26px 6px 22px; border: 1.5px solid rgba(7,27,21,.45); border-radius: 999px; background: rgba(7,27,21,.08); color: #0d2a21; }
+.vl-noches strong { font-family: 'Cormorant Garamond', serif; font-size: 58px; line-height: 1; font-weight: 600; }
+.vl-noches span { font-family: 'Montserrat', sans-serif; font-size: 11px; letter-spacing: 2.6px; font-weight: 700; }

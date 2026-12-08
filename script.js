@@ -50,8 +50,8 @@ const regalos = [
     },
     {
         emoji: "💆",
-        titulo: "Vale por un masaje",
-        texto: "Hoy tienes derecho a un masaje hecho con todo mi cariño."
+        titulo: "Masaje y cosquis",
+        texto: "Hoy tienes un vale muy especial."
     },
     {
         emoji: "🌴",
@@ -430,6 +430,11 @@ function abrirRegalo(indice, casilla) {
 
         if (indice === 7) {
             abrirExperienciaQuiz();
+            return;
+        }
+
+        if (indice === 8) {
+            abrirExperienciaMasaje();
             return;
         }
 
@@ -2467,4 +2472,199 @@ function cerrarExperienciaQuiz() {
 document.addEventListener("keydown", (evento) => {
     if (!experienciaQuiz || !experienciaQuiz.classList.contains("activa")) return;
     if (evento.key === "Escape") cerrarExperienciaQuiz();
+});
+
+
+// ============================================
+// 21. EXPERIENCIA ESPECIAL: VALE DE MASAJE Y COSQUIS (DÍA 9)
+// ============================================
+// Al pulsar el botón se sortea un número de noches entre 1 y 5 (aleatorio de verdad) y se guarda:
+// solo se sortea UNA vez; al volver a abrir el día 9 siempre le sale el mismo vale.
+// - MASAJE_NOCHES_FIJAS: pon un número del 1 al 5 si quieres decidir tú cuántas noches le tocan (null = aleatorio).
+// - Volver a sortear en TU navegador (para probar): F12 → consola → localStorage.removeItem("ona_masaje_dia9_v1")
+
+const CLAVE_MASAJE = "ona_masaje_dia9_v1";
+const MASAJE_NOCHES_MIN = 1;
+const MASAJE_NOCHES_MAX = 5;
+const MASAJE_NOCHES_FIJAS = null;
+
+const experienciaMasaje = document.getElementById("experienciaMasaje");
+const msDado = document.getElementById("msDado");
+const msNumero = document.getElementById("msNumero");
+const msLunas = document.getElementById("msLunas");
+const msTexto = document.getElementById("msTexto");
+const msVale = document.getElementById("msVale");
+const msBotonRevelar = document.getElementById("msRevelar");
+const msReducir = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+let msTemporizadores = [];
+let msGirando = false;
+let msResultadoSesion = null;
+
+function msSortear() {
+    const rango = MASAJE_NOCHES_MAX - MASAJE_NOCHES_MIN + 1;
+    if (Number.isInteger(MASAJE_NOCHES_FIJAS) && MASAJE_NOCHES_FIJAS >= MASAJE_NOCHES_MIN && MASAJE_NOCHES_FIJAS <= MASAJE_NOCHES_MAX) {
+        return MASAJE_NOCHES_FIJAS;
+    }
+    try {
+        const lote = new Uint32Array(1);
+        window.crypto.getRandomValues(lote);
+        return MASAJE_NOCHES_MIN + (lote[0] % rango);
+    } catch (error) {
+        return MASAJE_NOCHES_MIN + Math.floor(Math.random() * rango);
+    }
+}
+
+function msLeer() {
+    try {
+        const datos = JSON.parse(localStorage.getItem(CLAVE_MASAJE));
+        const n = datos && Number(datos.noches);
+        if (datos && datos.fecha && Number.isInteger(n) && n >= MASAJE_NOCHES_MIN && n <= MASAJE_NOCHES_MAX) return datos;
+    } catch (error) { /* sin datos */ }
+    return msResultadoSesion;
+}
+
+function msGuardar(noches) {
+    const datos = { noches, fecha: new Date().toISOString() };
+    msResultadoSesion = datos;
+    try {
+        localStorage.setItem(CLAVE_MASAJE, JSON.stringify(datos));
+    } catch (error) {
+        console.warn("No se pudo guardar el sorteo.", error);
+    }
+    return datos;
+}
+
+function msLimpiarTemporizadores() {
+    msTemporizadores.forEach(clearTimeout);
+    msTemporizadores = [];
+}
+
+function msTextoNoches(n) {
+    return n === 1 ? "1 noche" : `${n} noches`;
+}
+
+function msPintarLunas(n) {
+    msLunas.innerHTML = "";
+    for (let i = 0; i < n; i++) {
+        const luna = document.createElement("span");
+        luna.className = "ms-luna";
+        luna.style.animationDelay = msReducir ? "0s" : `${i * 0.18}s`;
+        luna.textContent = "🌙";
+        msLunas.appendChild(luna);
+    }
+}
+
+function msMostrarVale(datos) {
+    const fecha = new Date(datos.fecha);
+    document.getElementById("msValeDetalle").textContent =
+        "Hasta que te quedes dormida, y durmiendo juntos durante:";
+    document.getElementById("msValeNumero").textContent = String(datos.noches);
+    document.getElementById("msValeNochesTxt").textContent = datos.noches === 1 ? "NOCHE 🌙" : "NOCHES 🌙";
+    document.getElementById("msValeFecha").textContent =
+        `Sorteado el ${fecha.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}`;
+    document.getElementById("msValeCodigo").textContent =
+        `Nº ONA-09-${String(fecha.getTime()).slice(-4)}`;
+    msVale.hidden = false;
+    msTemporizadores.push(setTimeout(() => {
+        msVale.scrollIntoView({ behavior: msReducir ? "auto" : "smooth", block: "center" });
+    }, 300));
+}
+
+function msPonerResultado(datos, conAnimacionFinal) {
+    msNumero.textContent = String(datos.noches);
+    msDado.classList.remove("girando");
+    if (conAnimacionFinal) {
+        msDado.classList.remove("final");
+        void msDado.offsetWidth;
+        msDado.classList.add("final");
+    }
+    msPintarLunas(datos.noches);
+    msTexto.textContent = datos.noches === 1
+        ? "Una noche, pero de las que se recuerdan. 💗"
+        : `${datos.noches} noches durmiendo juntos. 💗`;
+    document.getElementById("msAccionRevelar").hidden = true;
+    msMostrarVale(datos);
+}
+
+function msRevelar() {
+    if (msGirando || msLeer()) return;
+    msGirando = true;
+
+    // Se guarda ANTES de la animación: si cierra la web a mitad, el sorteo ya cuenta.
+    const datos = msGuardar(msSortear());
+    msBotonRevelar.disabled = true;
+    msDado.classList.add("girando");
+
+    if (msReducir) {
+        msGirando = false;
+        msPonerResultado(datos, false);
+        return;
+    }
+
+    // El número va cambiando cada vez más despacio hasta parar en el resultado.
+    const pasos = 20;
+    let tiempo = 0;
+    for (let k = 0; k < pasos; k++) {
+        tiempo += 55 + k * k * 1.6;
+        const ultimo = k === pasos - 1;
+        msTemporizadores.push(setTimeout(() => {
+            if (ultimo) {
+                msGirando = false;
+                msPonerResultado(datos, true);
+            } else {
+                msNumero.textContent = String(MASAJE_NOCHES_MIN + Math.floor(Math.random() * (MASAJE_NOCHES_MAX - MASAJE_NOCHES_MIN + 1)));
+            }
+        }, tiempo));
+    }
+}
+
+function msPrepararEstado() {
+    msLimpiarTemporizadores();
+    msGirando = false;
+    msVale.hidden = true;
+    msLunas.innerHTML = "";
+    msDado.classList.remove("girando", "final");
+    const datos = msLeer();
+    if (datos) {
+        msPonerResultado(datos, false);
+    } else {
+        msNumero.textContent = "?";
+        msBotonRevelar.disabled = false;
+        document.getElementById("msAccionRevelar").hidden = false;
+        msTexto.textContent = `Este vale tiene una sorpresa: la suerte decide cuántas noches, de ${MASAJE_NOCHES_MIN} a ${MASAJE_NOCHES_MAX}, dormiremos juntos. ¿Preparada para descubrirlo?`;
+    }
+}
+
+function abrirExperienciaMasaje() {
+    if (!experienciaMasaje) return;
+    const ventana = document.getElementById("ventana");
+    if (ventana) ventana.classList.remove("activa");
+    experienciaMasaje.classList.add("activa");
+    experienciaMasaje.setAttribute("aria-hidden", "false");
+    document.body.classList.add("masaje-abierto");
+    experienciaMasaje.scrollTop = 0;
+    msPrepararEstado();
+}
+
+function cerrarExperienciaMasaje() {
+    if (!experienciaMasaje) return;
+    msLimpiarTemporizadores();
+    msGirando = false;
+    experienciaMasaje.classList.remove("activa");
+    experienciaMasaje.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("masaje-abierto");
+}
+
+[
+    ["msSalir", cerrarExperienciaMasaje],
+    ["msTerminar", cerrarExperienciaMasaje],
+    ["msRevelar", msRevelar]
+].forEach(([id, accion]) => {
+    const boton = document.getElementById(id);
+    if (boton) boton.addEventListener("click", accion);
+});
+
+document.addEventListener("keydown", (evento) => {
+    if (!experienciaMasaje || !experienciaMasaje.classList.contains("activa")) return;
+    if (evento.key === "Escape") cerrarExperienciaMasaje();
 });

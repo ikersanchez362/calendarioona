@@ -438,6 +438,11 @@ function abrirRegalo(indice, casilla) {
             return;
         }
 
+        if (indice === 10) {
+            abrirExperienciaCancion();
+            return;
+        }
+
         if (titulo && texto && ventana) {
 
             titulo.textContent = regalo.titulo;
@@ -2667,4 +2672,174 @@ function cerrarExperienciaMasaje() {
 document.addEventListener("keydown", (evento) => {
     if (!experienciaMasaje || !experienciaMasaje.classList.contains("activa")) return;
     if (evento.key === "Escape") cerrarExperienciaMasaje();
+});
+
+
+// ============================================
+// 22. EXPERIENCIA ESPECIAL: NUESTRA CANCIÓN (DÍA 11)
+// ============================================
+// Reproductor con disco de vinilo. El archivo de la canción está en la carpeta "cancion/" (¡súbela a GitHub!).
+// - Al abrir el día 11 intenta sonar sola; si el navegador no lo permite (móvil), se ve el botón de play destacado.
+// - Para añadir la letra: pega el texto dentro de CANCION_LETRA (entre las comillas invertidas ``). Si está vacía, no se muestra el botón.
+// - Para cambiar de canción: sustituye el archivo cancion/nuestra-cancion.mp3 (o cambia CANCION_ARCHIVO).
+
+const CANCION_ARCHIVO = "cancion/nuestra-cancion.mp3";
+const CANCION_LETRA = ``;
+
+const experienciaCancion = document.getElementById("experienciaCancion");
+const cnAudio = document.getElementById("cnAudio");
+const cnDisco = document.getElementById("cnDisco");
+const cnEcualizador = document.querySelector(".cn-ecualizador");
+const cnPlay = document.getElementById("cnPlay");
+const cnPlayIcono = document.getElementById("cnPlayIcono");
+const cnBarra = document.getElementById("cnBarra");
+const cnActual = document.getElementById("cnActual");
+const cnTotal = document.getElementById("cnTotal");
+const cnPista = document.getElementById("cnPista");
+let cnArrastrando = false;
+
+function cnFormato(segundos) {
+    if (!isFinite(segundos) || segundos < 0) return "0:00";
+    const m = Math.floor(segundos / 60);
+    const s = Math.floor(segundos % 60);
+    return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+function cnPintarBarra() {
+    const total = cnAudio.duration;
+    const valor = isFinite(total) && total > 0 ? (cnAudio.currentTime / total) * 1000 : 0;
+    if (!cnArrastrando) cnBarra.value = String(valor);
+    cnBarra.style.setProperty("--p", `${(Number(cnBarra.value) / 10).toFixed(2)}%`);
+    cnActual.textContent = cnFormato(cnAudio.currentTime);
+}
+
+function cnEstado(sonando) {
+    cnDisco.classList.toggle("sonando", sonando);
+    cnEcualizador.classList.toggle("sonando", sonando);
+    cnPlay.classList.toggle("pausa", sonando);
+    cnPlay.classList.remove("pulsa");
+    cnPlayIcono.textContent = sonando ? "❚❚" : "▶";
+    cnPlay.setAttribute("aria-label", sonando ? "Pausar" : "Reproducir");
+}
+
+function cnReproducir() {
+    if (!cnAudio.getAttribute("src")) {
+        cnAudio.src = CANCION_ARCHIVO;
+        cnAudio.load();
+    }
+    const promesa = cnAudio.play();
+    if (promesa && typeof promesa.then === "function") {
+        return promesa.then(() => true).catch(() => false);
+    }
+    return Promise.resolve(true);
+}
+
+function cnAlternar() {
+    if (cnAudio.paused) {
+        cnReproducir().then((ok) => {
+            if (!ok) cnPista.textContent = "No se ha podido reproducir. Comprueba que la carpeta cancion está subida.";
+        });
+    } else {
+        cnAudio.pause();
+    }
+}
+
+function abrirExperienciaCancion() {
+    if (!experienciaCancion) return;
+    const ventana = document.getElementById("ventana");
+    if (ventana) ventana.classList.remove("activa");
+    experienciaCancion.classList.add("activa");
+    experienciaCancion.setAttribute("aria-hidden", "false");
+    document.body.classList.add("cancion-abierta");
+    experienciaCancion.scrollTop = 0;
+
+    if (!cnAudio.getAttribute("src")) {
+        cnAudio.src = CANCION_ARCHIVO;
+        cnAudio.load();
+    }
+    cnPista.textContent = "Pulsa play para escuchar";
+    cnPlay.classList.add("pulsa");
+    cnReproducir().then((ok) => {
+        if (ok) cnPista.textContent = "Sonando… 🎶";
+    });
+}
+
+function cerrarExperienciaCancion() {
+    if (!experienciaCancion) return;
+    cnAudio.pause();
+    experienciaCancion.classList.remove("activa");
+    experienciaCancion.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("cancion-abierta");
+}
+
+if (cnAudio) {
+    cnAudio.addEventListener("play", () => {
+        cnEstado(true);
+        cnPista.textContent = "Sonando… 🎶";
+        if ("mediaSession" in navigator && typeof MediaMetadata === "function") {
+            try {
+                navigator.mediaSession.metadata = new MediaMetadata({ title: "Nuestra canción", artist: "Para Ona" });
+            } catch (error) { /* sin metadatos */ }
+        }
+    });
+    cnAudio.addEventListener("pause", () => {
+        cnEstado(false);
+        if (!cnAudio.ended) cnPista.textContent = "En pausa";
+    });
+    cnAudio.addEventListener("ended", () => {
+        cnEstado(false);
+        cnPista.textContent = "Esta canción es solo nuestra 💗 Pulsa play para escucharla otra vez";
+        cnAudio.currentTime = 0;
+        cnPintarBarra();
+    });
+    cnAudio.addEventListener("loadedmetadata", () => { cnTotal.textContent = cnFormato(cnAudio.duration); });
+    cnAudio.addEventListener("durationchange", () => { cnTotal.textContent = cnFormato(cnAudio.duration); });
+    cnAudio.addEventListener("timeupdate", cnPintarBarra);
+    cnAudio.addEventListener("error", () => {
+        cnEstado(false);
+        cnPista.textContent = "No se encuentra la canción. Comprueba que la carpeta cancion está subida.";
+    });
+}
+
+if (cnBarra) {
+    cnBarra.addEventListener("input", () => {
+        cnArrastrando = true;
+        const total = cnAudio.duration;
+        if (isFinite(total) && total > 0) {
+            cnActual.textContent = cnFormato((Number(cnBarra.value) / 1000) * total);
+        }
+        cnBarra.style.setProperty("--p", `${(Number(cnBarra.value) / 10).toFixed(2)}%`);
+    });
+    cnBarra.addEventListener("change", () => {
+        const total = cnAudio.duration;
+        if (isFinite(total) && total > 0) cnAudio.currentTime = (Number(cnBarra.value) / 1000) * total;
+        cnArrastrando = false;
+    });
+}
+
+(function cnPrepararLetra() {
+    const boton = document.getElementById("cnLetraBoton");
+    const caja = document.getElementById("cnLetra");
+    if (!boton || !caja || !CANCION_LETRA.trim()) return;
+    caja.textContent = CANCION_LETRA.trim();
+    boton.hidden = false;
+    boton.addEventListener("click", () => {
+        caja.hidden = !caja.hidden;
+        boton.textContent = caja.hidden ? "VER LETRA" : "OCULTAR LETRA";
+    });
+})();
+
+[
+    ["cnSalir", cerrarExperienciaCancion],
+    ["cnTerminar", cerrarExperienciaCancion],
+    ["cnPlay", cnAlternar]
+].forEach(([id, accion]) => {
+    const boton = document.getElementById(id);
+    if (boton) boton.addEventListener("click", accion);
+});
+
+document.addEventListener("keydown", (evento) => {
+    if (!experienciaCancion || !experienciaCancion.classList.contains("activa")) return;
+    if (evento.key === "Escape") cerrarExperienciaCancion();
+    if (evento.key === " " && evento.target === document.body) { evento.preventDefault(); cnAlternar(); }
 });

@@ -632,6 +632,47 @@
         </div>
     </section>
 
+        <!-- EXPERIENCIA ESPECIAL: NUESTRA CANCIÓN, DÍA 11 -->
+    <section class="experiencia-cancion" id="experienciaCancion" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cnTitulo">
+        <div class="cn-topbar">
+            <span class="cn-marca">UNA CANCIÓN PARA TI</span>
+            <span class="cn-fecha">DÍA 11 · NUESTRA CANCIÓN</span>
+            <button class="cn-salir" id="cnSalir" type="button" aria-label="Volver al calendario">×</button>
+        </div>
+
+        <div class="cn-contenido">
+            <span class="cn-eyebrow">DÍA 11 · SUENA PARA TI</span>
+            <h1 id="cnTitulo">Nuestra<br><em>canción.</em></h1>
+            <p class="cn-texto">Una canción sobre nuestra historia. Ponte cómoda, sube el volumen y escucha.</p>
+
+            <div class="cn-disco" id="cnDisco" aria-hidden="true">
+                <div class="cn-vinilo"><div class="cn-etiqueta"><span>♥</span></div></div>
+            </div>
+            <div class="cn-ecualizador" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+
+            <audio id="cnAudio" preload="none"></audio>
+            <div class="cn-reproductor">
+                <button class="cn-play" id="cnPlay" type="button" aria-label="Reproducir"><span id="cnPlayIcono">▶</span></button>
+                <div class="cn-barra-zona">
+                    <input type="range" id="cnBarra" class="cn-barra" min="0" max="1000" value="0" step="1" aria-label="Posición de la canción">
+                    <div class="cn-tiempos"><span id="cnActual">0:00</span><span id="cnTotal">3:23</span></div>
+                </div>
+            </div>
+            <p class="cn-pista" id="cnPista" aria-live="polite">Pulsa play para escuchar</p>
+
+            <div class="cn-letra-zona">
+                <button id="cnLetraBoton" class="cn-boton-secundario" type="button" hidden>VER LETRA</button>
+                <div class="cn-letra" id="cnLetra" hidden></div>
+            </div>
+
+            <div class="cn-acciones">
+                <button id="cnTerminar" class="cn-boton-principal" type="button">VOLVER A NUESTRO CALENDARIO <span>→</span></button>
+            </div>
+        </div>
+    </section>
+
     <script src="script.js"></script>
 
 </body>
